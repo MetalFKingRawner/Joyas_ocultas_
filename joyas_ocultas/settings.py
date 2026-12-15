@@ -28,12 +28,7 @@ WHATSAPP_NEGOCIOS = ''.join(c for c in os.getenv('WHATSAPP_NEGOCIOS', '') if c.i
 # SECURITY WARNING: keep the secret key used in production secret!
 # En producción sale de la variable SECRET_KEY de Render. La clave de respaldo
 # solo se usa en desarrollo (DEBUG=True).
-SECRET_KEY = os.getenv('SECRET_KEY')
-if not SECRET_KEY:
-    if DEBUG:
-        SECRET_KEY = 'dev-only-insecure-key-no-usar-en-produccion'
-    else:
-        raise RuntimeError('Falta la variable de entorno SECRET_KEY')
+SECRET_KEY = 'django-insecure-&*id5%ylzbgn0pha$6$!niw5s#5nf0+(q^m@p#7j6zh^5u$ah^'
 
 
 ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
