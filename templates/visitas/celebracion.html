@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% load static gemas %}
+{% block title %}¡Visita registrada en {{ local.nombre }}! — Joyas Ocultas{% endblock %}
+
+{# La hoja animada de logros sale en la siguiente pantalla, para no tapar este festejo. #}
+{% block hoja_logros %}{% endblock %}
+
+{% block content %}
+{% imagen_gema local.gema_principal as img_gema %}
+<section class="jo-vi jo-vi--fiesta" style="--gema: {{ local.gema_principal.color_hex }};">
+    <div class="jo-vi-confeti" id="viConfeti" aria-hidden="true"></div>
+
+    <div class="jo-vi-tarjeta">
+        <div class="jo-vi-escena jo-vi-escena--fiesta">
+            <span class="jo-vi-rayos" aria-hidden="true"></span>
+            <div class="jo-vi-gema jo-vi-gema--revela" aria-hidden="true">
+                {% if img_gema %}<img src="{% static img_gema %}" alt="" decoding="async">{% else %}<i class="ti ti-diamond"></i>{% endif %}
+                <span class="jo-vi-destello jo-vi-destello--1"><i class="ti ti-sparkles"></i></span>
+                <span class="jo-vi-destello jo-vi-destello--2"><i class="ti ti-sparkles"></i></span>
+                <span class="jo-vi-destello jo-vi-destello--3"><i class="ti ti-sparkles"></i></span>
+            </div>
+            <img class="jo-vi-explorador jo-vi-explorador--festeja" src="{% static 'img/neg_festeja.webp' %}" alt="" decoding="async">
+        </div>
+
+        <div class="jo-vi-cuerpo">
+            <p class="jo-vi-etiqueta">
+                {% if gema_nueva %}<i class="ti ti-sparkles" aria-hidden="true"></i> ¡Gema desbloqueada!{% else %}<i class="ti ti-circle-check" aria-hidden="true"></i> ¡Visita registrada!{% endif %}
+            </p>
+            <h1 class="jo-vi-titulo" role="status">
+                {% if gema_nueva %}Ganaste la gema {{ local.gema_principal.nombre }}{% else %}¡Qué gusto verte de vuelta!{% endif %}
+            </h1>
+            <p class="jo-vi-texto">
+                {% if gema_nueva %}
+                    {% if tipo_nuevo %}Es tu primera gema {{ local.gema_principal.nombre }}: ya brilla en tu pasaporte.{% else %}Una gema {{ local.gema_principal.nombre }} más para tu colección, esta vez de {{ local.nombre }}.{% endif %}
+                {% else %}
+                    Es tu visita número {{ visitas_aqui }} a {{ local.nombre }}. Cada regreso suma.
+                {% endif %}
+            </p>
+
+            {% if por_sorpresa %}
+            <p class="jo-vi-sorpresa"><i class="ti ti-dice-5" aria-hidden="true"></i> Te dejaste llevar por Sorpréndeme… ¡y llegaste!</p>
+            {% endif %}
+            {% if quiero_ir_cumplido %}
+            <p class="jo-vi-sorpresa jo-vi-quiero-ir"><i class="ti ti-bookmark" aria-hidden="true"></i> ¡Tachaste un pendiente! {{ local.nombre }} estaba en tu lista «Quiero ir».</p>
+            {% endif %}
+
+            <div class="jo-vi-cifras">
+                <div><strong>{{ gemas_total }}</strong><span>gema{{ gemas_total|pluralize }} en tu pasaporte</span></div>
+                <div><strong>{{ tipos_mios }}<small>/{{ tipos_total }}</small></strong><span>tipos de gema</span></div>
+                <div><strong>{{ visitas_aqui }}</strong><span>visita{{ visitas_aqui|pluralize }} aquí</span></div>
+            </div>
+
+            {% if tarjeta and progreso %}
+            <div class="jo-vi-fidelidad{% if fidelidad.pendientes %} jo-vi-fidelidad--lista{% endif %}">
+                <div class="jo-vi-fidelidad-cabeza">
+                    <strong><i class="ti ti-gift" aria-hidden="true"></i> {% if fidelidad.pendientes %}¡Tienes {{ fidelidad.pendientes|length }} premio{{ fidelidad.pendientes|pluralize }} por recoger!{% elif fidelidad.completada %}Tarjeta completada{% elif sello_sumado %}+1 sello en tu tarjeta{% else %}Tu tarjeta{% endif %}</strong>
+                    {% if not fidelidad.completada %}<span>{{ progreso.visitas_acumuladas }} / {{ tarjeta.visitas_requeridas }} visitas</span>{% endif %}
+                </div>
+                {% if not fidelidad.completada %}
+                {% if sello_sumado %}{% include 'fidelidad/_sellos.html' with fidelidad=fidelidad nuevo=progreso.visitas_acumuladas %}{% else %}{% include 'fidelidad/_sellos.html' with fidelidad=fidelidad %}{% endif %}
+                {% endif %}
+                <p class="jo-vi-fidelidad-premio">
+                    {% if fidelidad.pendientes %}
+                        {% for p in fidelidad.pendientes %}{% if not forloop.first %}{% if forloop.last %} y {% else %}, {% endif %}{% endif %}<strong>{{ p.recompensa }}</strong>{% endfor %}: pídel{{ fidelidad.pendientes|pluralize:"a,as" }} en el local y canjéal{{ fidelidad.pendientes|pluralize:"a,as" }} desde su ficha.
+                    {% elif fidelidad.completada %}
+                        ¡Recogiste todos los premios de esta tarjeta! Gracias por volver tantas veces.
+                    {% elif fidelidad.siguiente %}
+                        Te falta{{ fidelidad.siguiente.faltan|pluralize:"n" }} {{ fidelidad.siguiente.faltan }} visita{{ fidelidad.siguiente.faltan|pluralize }} para: {{ fidelidad.siguiente.recompensa }}.
+                    {% endif %}
+                </p>
+            </div>
+            {% endif %}
+
+            {% if logros %}
+            <div class="jo-vi-logros">
+                <p class="jo-vi-logros-titulo"><i class="ti ti-award" aria-hidden="true"></i> También desbloqueaste</p>
+                <ul>
+                    {% for item in logros %}
+                    <li>
+                        {% include 'logros/_insignia.html' with item=item size=56 %}
+                        <span><strong>{{ item.nombre }}</strong>{{ item.descripcion }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <div class="jo-vi-resena">
+                <img src="{% static 'img/perfil_libreta.webp' %}" alt="" width="383" height="640" loading="lazy" decoding="async">
+                <div>
+                    {% if mi_resena %}
+                    <strong>¿Cambió algo esta vez?</strong>
+                    <p>Puedes actualizar tu reseña cuando quieras.</p>
+                    {% else %}
+                    <strong>¿Qué tal estuvo?</strong>
+                    <p>Cuéntalo ahora que está fresco: tu reseña sale como visita verificada.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="jo-vi-acciones">
+                <a href="{% url 'visitas:resena' local.slug %}" class="jo-vi-boton jo-vi-boton--grande">
+                    <i class="ti ti-{% if mi_resena %}edit{% else %}pencil-plus{% endif %}" aria-hidden="true"></i>
+                    {% if mi_resena %}Editar mi reseña{% else %}Escribir mi reseña{% endif %}
+                </a>
+                <div class="jo-vi-acciones-fila">
+                    <a href="{% url 'usuarios:pasaporte' %}" class="jo-vi-boton jo-vi-boton--suave"><i class="ti ti-id" aria-hidden="true"></i> Mi pasaporte</a>
+                    <a href="{% url 'locales:detalle' local.slug %}" class="jo-vi-boton jo-vi-boton--suave"><i class="ti ti-building-store" aria-hidden="true"></i> Ver el local</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Confeti con los colores de la gema y la marca (se omite con "reducir movimiento").
+    (() => {
+        const caja = document.getElementById('viConfeti');
+        if (!caja || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const colores = [getComputedStyle(caja).getPropertyValue('--gema').trim(), '#C41E3A', '#FFBF00', '#00A86B', '#9966CC', '#0F52BA'];
+        for (let i = 0; i < 46; i++) {
+            const p = document.createElement('i');
+            p.style.setProperty('--x', `${Math.random() * 100}vw`);
+            p.style.setProperty('--deriva', `${(Math.random() - 0.5) * 160}px`);
+            p.style.setProperty('--giro', `${360 + Math.random() * 720}deg`);
+            p.style.setProperty('--retardo', `${Math.random() * 0.9}s`);
+            p.style.setProperty('--duracion', `${2.4 + Math.random() * 1.8}s`);
+            p.style.background = colores[i % colores.length];
+            if (i % 3 === 0) p.style.borderRadius = '50%';
+            caja.appendChild(p);
+        }
+        setTimeout(() => caja.remove(), 5200);
+    })();
+</script>
+{% endblock %}

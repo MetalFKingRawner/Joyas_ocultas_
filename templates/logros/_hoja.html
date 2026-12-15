@@ -1,0 +1,38 @@
+{% load static %}
+{% if logros_hoja %}
+{% with h=logros_hoja %}
+{# Cerrar de cualquier forma (botón, fondo o Escape) solo descarta el logro actual y pasa al siguiente de la cola. #}
+<div id="hojaLogro" class="jo-sheet" role="dialog" aria-modal="true" aria-labelledby="hojaLogroTitulo" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' hx-target="#hojaLogro" hx-swap="outerHTML"
+     hx-vals='{"ids": "{{ h.item.pk }}", "resto": "{% for i in h.resto %}{{ i.pk }}{% if not forloop.last %},{% endif %}{% endfor %}", "posicion": "{{ h.posicion }}", "total": "{{ h.total }}"}'>
+    <button type="button" class="jo-sheet-fondo" aria-label="{% if h.resto %}Siguiente logro{% else %}Cerrar{% endif %}"
+            hx-post="{% url 'logros:vistos' %}"
+            hx-trigger="click, keyup[key=='Escape'] from:body"></button>
+    <div class="jo-sheet-panel">
+        <span class="jo-sheet-asa" aria-hidden="true"></span>
+        <p class="jo-sheet-etiqueta">{% if h.item.nivel > 1 %}¡Subiste de nivel!{% else %}¡Logro desbloqueado!{% endif %}{% if h.total > 1 %} <span class="jo-sheet-contador">· {{ h.posicion }} de {{ h.total }}</span>{% endif %}</p>
+        {% with anim=h.item.animacion %}
+        <div class="jo-sheet-escena">
+            {# El video es transparente: el Explorador y el confeti van detrás; la insignia SVG, encima. #}
+            <video class="jo-sheet-video" muted autoplay playsinline preload="auto" aria-hidden="true" disablepictureinpicture>
+                <source src="{% static anim.video %}" type="video/webm">
+            </video>
+            <img class="jo-sheet-poster" src="{% static anim.poster %}" alt="" width="800" height="300" decoding="async">
+            <div class="jo-sheet-insignia jo-ins-entra jo-anim-{{ anim.plantilla }}" style="--retardo: {{ anim.retardo }};">
+                {% include 'logros/_insignia.html' with item=h.item size=150 %}
+                <span class="jo-chispa jo-chispa-1" aria-hidden="true"><i class="ti ti-sparkles"></i></span>
+                <span class="jo-chispa jo-chispa-2" aria-hidden="true"><i class="ti ti-sparkles"></i></span>
+                <span class="jo-chispa jo-chispa-3" aria-hidden="true"><i class="ti ti-sparkles"></i></span>
+            </div>
+        </div>
+        {% endwith %}
+        <h2 id="hojaLogroTitulo" class="jo-sheet-titulo">{{ h.item.nombre }}</h2>
+        <p class="jo-sheet-desc">{{ h.item.descripcion }}</p>
+        <div class="jo-sheet-acciones">
+            <a href="{% url 'usuarios:pasaporte' %}" class="jo-btn-primary">Ver mi pasaporte <i class="ti ti-arrow-right"></i></a>
+            <button type="button" class="jo-sheet-cerrar"
+                    hx-post="{% url 'logros:vistos' %}">{% if h.resto %}Siguiente ({{ h.resto|length }} más){% else %}Cerrar{% endif %}</button>
+        </div>
+    </div>
+</div>
+{% endwith %}
+{% endif %}

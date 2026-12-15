@@ -1,0 +1,18 @@
+{% load static %}<div class="jo-ex-grid">
+    {% for r in resultados %}
+    {% include 'locales/_tarjeta_local.html' with r=r %}
+    {% empty %}
+    <div class="jo-results-empty jo-ex-vacio">
+        <img src="{% static momento.poses.sin_resultados|default:'img/pasaporte_lupa.webp' %}" alt="" class="jo-results-empty-img" loading="lazy" decoding="async">
+        {% if hay_filtros %}
+        <strong class="jo-results-empty-titulo">Ninguna joya cumple todo eso… todavía</strong>
+        <p>Prueba quitando algún filtro o buscando con otras palabras.</p>
+        <a href="{% url 'locales:explorar' %}{% if mood_seleccionado %}?mood={{ mood_seleccionado.slug }}{% endif %}">Quitar filtros</a>
+        {% else %}
+        <strong class="jo-results-empty-titulo">El explorador sigue buscando…</strong>
+        <p>Todavía no hay joyas con este mood, pero pronto llegarán. Mientras tanto, mira las demás.</p>
+        <a href="{% url 'locales:explorar' %}">Ver todas las joyas</a>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>

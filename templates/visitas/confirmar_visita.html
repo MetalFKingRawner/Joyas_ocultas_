@@ -1,0 +1,137 @@
+﻿{% extends 'base.html' %}
+{% load static gemas %}
+{% block title %}Registrar visita en {{ local.nombre }} — Joyas Ocultas{% endblock %}
+{% block content %}
+{% imagen_gema local.gema_principal as img_gema %}
+<section class="jo-vi" style="--gema: {{ local.gema_principal.color_hex }};">
+    <div class="jo-vi-tarjeta jo-reveal">
+        <div class="jo-vi-escena">
+            <span class="jo-vi-rayos" aria-hidden="true"></span>
+            <div class="jo-vi-gema" aria-hidden="true">
+                {% if img_gema %}<img src="{% static img_gema %}" alt="" decoding="async">{% else %}<i class="ti ti-diamond"></i>{% endif %}
+            </div>
+            <img class="jo-vi-explorador" src="{% static 'img/neg_qr.webp' %}" alt="" decoding="async">
+            <span class="jo-vi-chip"><i class="ti ti-qrcode" aria-hidden="true"></i> Código escaneado</span>
+        </div>
+
+        <div class="jo-vi-cuerpo">
+            <h1 class="jo-vi-titulo">{{ local.nombre }}</h1>
+            <p class="jo-vi-direccion"><i class="ti ti-map-pin" aria-hidden="true"></i> {{ local.direccion }}</p>
+
+            {% if es_del_equipo %}
+                <div class="jo-vi-aviso jo-vi-aviso--gema">
+                    <i class="ti ti-building-store" aria-hidden="true"></i>
+                    <p><strong>Eres parte del equipo de este local.</strong> Tus propias visitas aquí no se registran, para que tus estadísticas muestren solo a tus clientes. ¡Así se ve el QR cuando lo escanean!</p>
+                </div>
+                <a href="{% url 'dashboard:local' local.slug %}" class="jo-vi-boton">Ir a mi panel <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+            {% elif ya_visito_hoy %}
+                <div class="jo-vi-aviso">
+                    <i class="ti ti-calendar-check" aria-hidden="true"></i>
+                    <p><strong>Ya registraste tu visita a este lugar hoy.</strong> ¡Vuelve mañana para sumar otro sello!</p>
+                </div>
+                <a href="{% url 'locales:detalle' local.slug %}" class="jo-vi-boton">Ver el local <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+            {% else %}
+                <p class="jo-vi-pregunta">¿Estás aquí ahora? Confirma tu visita y te llevas:</p>
+                <ul class="jo-vi-premios">
+                    <li>
+                        <span class="jo-vi-premio-icono jo-vi-premio-icono--gema" aria-hidden="true"><i class="ti ti-diamond"></i></span>
+                        <span>{% if primera_vez %}La gema <strong>{{ local.gema_principal.nombre }}</strong> para tu pasaporte{% else %}Otra visita a tu colección{% endif %}</span>
+                    </li>
+                    {% if tarjeta and primera_vez and tarjeta.bienvenida_descripcion %}
+                    <li>
+                        <span class="jo-vi-premio-icono jo-vi-premio-icono--sello" aria-hidden="true"><i class="ti ti-confetti"></i></span>
+                        <span>Regalo de bienvenida: <strong>{{ tarjeta.bienvenida_descripcion }}</strong></span>
+                    </li>
+                    {% endif %}
+                    {% if tarjeta and fidelidad.siguiente and not fidelidad.llena and not fidelidad.completada %}
+                    <li>
+                        <span class="jo-vi-premio-icono jo-vi-premio-icono--sello" aria-hidden="true"><i class="ti ti-gift"></i></span>
+                        <span>Un sello hacia: {{ fidelidad.siguiente.recompensa }}</span>
+                    </li>
+                    {% elif tarjeta and fidelidad.llena and not fidelidad.completada %}
+                    <li>
+                        <span class="jo-vi-premio-icono jo-vi-premio-icono--sello" aria-hidden="true"><i class="ti ti-gift"></i></span>
+                        <span>Tu tarjeta está llena: recoge tus premios para seguir sumando sellos</span>
+                    </li>
+                    {% endif %}
+                    <li>
+                        <span class="jo-vi-premio-icono jo-vi-premio-icono--logro" aria-hidden="true"><i class="ti ti-award"></i></span>
+                        <span>Avance en tus logros</span>
+                    </li>
+                </ul>
+                <form method="post" action="{% url 'visitas:escanear' codigo_unico %}" id="formVisita"{% if pedir_ubicacion %} data-pedir-ubicacion{% endif %}>
+                    {% csrf_token %}
+                    {% if pedir_ubicacion %}
+                    <input type="hidden" name="lat"><input type="hidden" name="lng"><input type="hidden" name="precision">
+                    {% endif %}
+                    <button type="submit" class="jo-vi-boton jo-vi-boton--grande">
+                        <i class="ti ti-check" aria-hidden="true"></i> <span>Registrar mi visita</span>
+                    </button>
+                    <p class="jo-vi-ubicacion-error" id="errorUbicacion" role="alert" hidden></p>
+                </form>
+                {% if pedir_ubicacion %}
+                <p class="jo-vi-ubicacion-nota"><i class="ti ti-map-pin-check" aria-hidden="true"></i> <span>Usaremos tu ubicación <strong>una sola vez</strong> para confirmar que estás aquí. No la guardamos.</span></p>
+                {% endif %}
+                <p class="jo-vi-pie">¿No es este lugar? <a href="{% url 'home' %}">Volver al inicio</a></p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (() => {
+        const form = document.getElementById('formVisita');
+        if (!form) return;
+        const boton = form.querySelector('button');
+        const texto = boton.querySelector('span');
+        const error = document.getElementById('errorUbicacion');
+
+        const ocupado = (mensaje) => {
+            boton.disabled = true;
+            boton.classList.add('jo-vi-boton--cargando');
+            texto.textContent = mensaje;
+        };
+        const libre = () => {
+            boton.disabled = false;
+            boton.classList.remove('jo-vi-boton--cargando');
+            texto.textContent = 'Intentar de nuevo';
+        };
+        const mostrarError = (mensaje) => {
+            error.textContent = mensaje;
+            error.hidden = false;
+            libre();
+        };
+
+        form.addEventListener('submit', (e) => {
+            // Sin verificación de ubicación (o ya la tenemos): enviar tal cual, sin doble envío.
+            if (!form.hasAttribute('data-pedir-ubicacion') || form.lat.value) {
+                ocupado('Registrando…');
+                return;
+            }
+            e.preventDefault();
+            error.hidden = true;
+            if (!('geolocation' in navigator)) {
+                mostrarError('Tu navegador no permite compartir la ubicación. Prueba abriendo el QR con Chrome o Safari.');
+                return;
+            }
+            ocupado('Confirmando que estás aquí…');
+            navigator.geolocation.getCurrentPosition((pos) => {
+                // La ubicación solo viaja dentro de este formulario (POST), nunca en la URL.
+                form.lat.value = pos.coords.latitude;
+                form.lng.value = pos.coords.longitude;
+                form.precision.value = Math.round(pos.coords.accuracy);
+                texto.textContent = 'Registrando…';
+                form.submit();
+            }, (err) => {
+                if (err.code === err.PERMISSION_DENIED) {
+                    mostrarError('Necesitamos tu ubicación para confirmar que estás aquí. Actívala para este sitio en los ajustes de tu navegador (el candado junto a la dirección) e inténtalo de nuevo.');
+                } else {
+                    mostrarError('No pudimos obtener tu ubicación. Revisa que el GPS esté encendido e inténtalo de nuevo.');
+                }
+            }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+        });
+    })();
+</script>
+{% endblock %}

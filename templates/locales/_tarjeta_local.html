@@ -1,0 +1,50 @@
+{% load l10n %}{# Tarjeta de un local. Uso: {% include 'locales/_tarjeta_local.html' with r=r %} (r sale de _tarjeta() en locales/views.py) #}
+{% with local=r.local %}
+{% comment %}
+data-*: el mapa y "Más cercanos" de Explorar se arman en el navegador con estos datos.
+La tarjeta no es un enlace completo porque lleva dentro el botón "Quiero ir": el nombre es
+el enlace y su ::after cubre toda la tarjeta, así que se sigue pudiendo tocar en cualquier parte.
+{% endcomment %}
+<article class="jo-ex-card" style="--gema: {{ local.gema_principal.color_hex }};" data-url="{% url 'locales:detalle' local.slug %}"
+   data-nombre="{{ local.nombre }}" data-color="{{ local.gema_principal.color_hex }}" data-gema="{{ local.gema_principal.nombre }}"
+   {% if local.latitud is not None and local.longitud is not None %}data-lat="{{ local.latitud|unlocalize }}" data-lng="{{ local.longitud|unlocalize }}"{% endif %}>
+    <div class="jo-ex-card-foto">
+        {% include 'locales/_foto_local.html' with local=local foto=r.foto %}
+        <span class="jo-ex-horario{% if r.abierto_ahora %} jo-ex-horario--abierto{% endif %}">
+            <i aria-hidden="true"></i>
+            {% if r.abierto_ahora %}Abierto · cierra {{ local.horario_cierre|time:"g:i a" }}{% else %}Cerrado · abre {{ local.horario_apertura|time:"g:i a" }}{% endif %}
+        </span>
+        <span class="jo-ex-card-gema"><i class="ti ti-diamond" aria-hidden="true"></i> {{ local.gema_principal.nombre }}</span>
+        {% if r.visitada %}
+        <span class="jo-ex-sello jo-ex-sello--visitada"><i class="ti ti-circle-check" aria-hidden="true"></i> Ya la visitaste</span>
+        {% elif r.gema_nueva %}
+        <span class="jo-ex-sello"><i class="ti ti-sparkles" aria-hidden="true"></i> Gema nueva para ti</span>
+        {% endif %}
+        {% include 'usuarios/_boton_quiero_ir.html' with local=local guardado=r.quiero_ir estilo='tarjeta' %}
+    </div>
+    <div class="jo-ex-card-cuerpo">
+        <div class="jo-ex-card-fila">
+            <{{ nivel|default:'h2' }} class="jo-ex-card-nombre"><a href="{% url 'locales:detalle' local.slug %}" class="jo-ex-card-enlace">{{ local.nombre }}</a></{{ nivel|default:'h2' }}>
+            <span class="jo-ex-precio" role="img" aria-label="Precio: {{ local.rango_precio }}">{% for i in '123' %}<b{% if forloop.counter > local.rango_precio|length %} class="jo-ex-precio-off"{% endif %}>$</b>{% endfor %}</span>
+        </div>
+        <div class="jo-ex-meta">
+            <span class="jo-ex-distancia" hidden><i class="ti ti-map-pin" aria-hidden="true"></i> <b></b></span>
+            {% if r.promedio %}
+            <span class="jo-ex-estrellas"><span class="jo-estrella jo-estrella--on" aria-hidden="true">★</span> {{ r.promedio|floatformat:1 }} <small>({{ r.num_resenas }} reseña{{ r.num_resenas|pluralize }})</small></span>
+            {% else %}
+            <span class="jo-ex-sin-resenas"><i class="ti ti-star" aria-hidden="true"></i> Aún sin reseñas</span>
+            {% endif %}
+            {% if local.es_socio_fundador %}<span class="jo-ex-pionero"><i class="ti ti-flag-3" aria-hidden="true"></i> Pionero</span>{% endif %}
+            {% if local.es_camaleonico %}<span class="jo-ex-camaleon"><i class="ti ti-sun-moon" aria-hidden="true"></i> De día y de noche</span>{% endif %}
+        </div>
+        <p class="jo-ex-card-desc">{{ local.descripcion_corta }}</p>
+        {% if r.moods %}
+        <div class="jo-ex-card-moods">
+            {% for m in r.moods %}
+            <span class="{% if mood_seleccionado.pk == m.pk %}jo-ex-card-mood--match{% endif %}"><i class="ti ti-{{ m.icono|default:'sparkles' }}" aria-hidden="true"></i> {{ m.nombre }}{% if mood_seleccionado.pk == m.pk %}<span class="jo-ex-sr"> (Coincide con {{ m.nombre }})</span>{% endif %}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</article>
+{% endwith %}

@@ -1,0 +1,195 @@
+{% extends 'dashboard/_base_panel.html' %}
+{% load static %}
+{% block titulo_seccion %}Fidelidad{% endblock %}
+
+{% block panel %}
+<div class="jo-pn-barra">
+    <div>
+        <h2 class="jo-pn-titulo">Tarjeta de fidelidad</h2>
+        <p class="jo-pn-sub">Cada visita con QR suma un sello. Tú decides los premios y cuántas veces puede ganarlos cada cliente.</p>
+    </div>
+</div>
+
+<div class="jo-pn-dos jo-pn-dos--fidelidad">
+    <div class="jo-pn-columna">
+        {% if tarjeta %}
+        <section class="jo-pn-tarjeta jo-pn-entregar" aria-labelledby="pnListos">
+            <div class="jo-pn-tarjeta-cabeza">
+                <h3 id="pnListos"><i class="ti ti-gift" aria-hidden="true"></i> Premios por entregar</h3>
+                {% if por_entregar %}<span class="jo-pn-globito">{{ por_entregar }}</span>{% endif %}
+            </div>
+            {% if listos %}
+            <p class="jo-pn-ayuda">Cuando el explorador pida su premio en caja, búscalo por su nombre y confírmalo aquí.</p>
+            <ul class="jo-pn-lista">
+                {% for p in listos %}
+                <li class="jo-pn-listo">
+                    {% include 'usuarios/_avatar.html' with avatar=p.usuario.perfilusuario.avatar_info tam='sm' %}
+                    <span class="jo-pn-lista-texto">
+                        <strong>{{ p.usuario.perfilusuario.nombre_visible }}</strong>
+                        <small>@{{ p.usuario.username }} · {{ p.visitas_acumuladas }}/{{ tarjeta.visitas_requeridas }} sellos{% if p.ronda > 1 %} · ronda {{ p.ronda }}{% endif %}</small>
+                    </span>
+                    <div class="jo-pn-premios">
+                        {% for premio in p.info.pendientes %}
+                        <form method="post" onsubmit="return confirm('¿Entregar «{{ premio.recompensa|escapejs }}»{% if premio.es_bienvenida %} (regalo de bienvenida){% endif %} a {{ p.usuario.perfilusuario.nombre_visible|escapejs }}?');">
+                            {% csrf_token %}
+                            <input type="hidden" name="accion" value="entregar">
+                            <input type="hidden" name="progreso" value="{{ p.pk }}">
+                            <input type="hidden" name="clave" value="{{ premio.clave }}">
+                            <button type="submit" class="jo-pn-boton jo-pn-boton--jade jo-pn-boton--chico">
+                                <i class="ti ti-{% if premio.es_bienvenida %}confetti{% else %}check{% endif %}" aria-hidden="true"></i>
+                                Entregar: {{ premio.recompensa }}
+                            </button>
+                        </form>
+                        {% endfor %}
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="jo-pn-nada">Nadie tiene premios por recoger ahora.</p>
+            {% endif %}
+        </section>
+
+        <section class="jo-pn-tarjeta" aria-labelledby="pnCamino">
+            <div class="jo-pn-tarjeta-cabeza">
+                <h3 id="pnCamino">En camino</h3>
+                <span class="jo-pn-leyenda">{{ con_progreso }} explorador{{ con_progreso|pluralize:"es" }} con sellos{% if completadas %} · {{ completadas }} completaron su tarjeta{% endif %}</span>
+            </div>
+            {% if en_camino %}
+            <ul class="jo-pn-lista">
+                {% for p in en_camino %}
+                <li>
+                    {% include 'usuarios/_avatar.html' with avatar=p.usuario.perfilusuario.avatar_info tam='sm' %}
+                    <span class="jo-pn-lista-texto">
+                        <strong>{{ p.usuario.perfilusuario.nombre_visible }}</strong>
+                        <span class="jo-pn-progreso"><i style="width: {{ p.porcentaje }}%;"></i></span>
+                        {% if p.info.siguiente %}<small>Siguiente: {{ p.info.siguiente.recompensa }} (le falta{{ p.info.siguiente.faltan|pluralize:"n" }} {{ p.info.siguiente.faltan }})</small>{% endif %}
+                    </span>
+                    <small class="jo-pn-sellos-cuenta">{{ p.visitas_acumuladas }}/{{ tarjeta.visitas_requeridas }}{% if p.ronda > 1 %}<br>ronda {{ p.ronda }}{% endif %}</small>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="jo-pn-nada">Aún nadie tiene sellos en curso.</p>
+            {% endif %}
+        </section>
+
+        <section class="jo-pn-tarjeta" aria-labelledby="pnCanjes">
+            <div class="jo-pn-tarjeta-cabeza">
+                <h3 id="pnCanjes">Premios entregados</h3>
+                <span class="jo-pn-leyenda">{{ total_canjes }} en total</span>
+            </div>
+            {% if canjes %}
+            <ul class="jo-pn-lista">
+                {% for c in canjes %}
+                <li>
+                    {% include 'usuarios/_avatar.html' with avatar=c.usuario.perfilusuario.avatar_info tam='sm' %}
+                    <span class="jo-pn-lista-texto">
+                        <strong>{{ c.usuario.perfilusuario.nombre_visible }}</strong>
+                        <small>{{ c.recompensa }}{% if c.es_bienvenida %} (bienvenida){% endif %} · {% if c.confirmado_por %}confirmado por {{ c.confirmado_por.username }}{% else %}canjeado desde la app{% endif %}</small>
+                    </span>
+                    <time datetime="{{ c.fecha|date:'c' }}">{{ c.fecha|date:"j M" }}</time>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="jo-pn-nada">Todavía no se ha entregado ningún premio.</p>
+            {% endif %}
+        </section>
+        {% else %}
+        <div class="jo-pn-tarjeta jo-pn-vacio">
+            <img src="{% static 'img/neg_rubi.webp' %}" alt="" loading="lazy" decoding="async">
+            <div>
+                <strong>Aún no tienes tarjeta de fidelidad</strong>
+                <p>Es la mejor forma de que regresen: por ejemplo, «un café gratis cada 5 visitas». {% if es_dueno %}Configúrala aquí al lado y empieza a contar desde la siguiente visita.{% else %}El dueño(a) del local puede activarla desde su panel.{% endif %}</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if not es_dueno %}
+    <section class="jo-pn-tarjeta jo-pn-config" aria-labelledby="pnConfig">
+        <div class="jo-pn-tarjeta-cabeza"><h3 id="pnConfig">La tarjeta</h3></div>
+        {% if tarjeta %}
+        <dl class="jo-pn-datos">
+            {% for n in tarjeta.niveles %}
+            <div><dt>{{ n.visitas }} visitas</dt><dd>{{ n.recompensa }}</dd></div>
+            {% endfor %}
+            {% if tarjeta.bienvenida_descripcion %}<div><dt>Bienvenida</dt><dd>{{ tarjeta.bienvenida_descripcion }}</dd></div>{% endif %}
+            <div><dt>Por cliente</dt><dd>{% if tarjeta.rondas_totales %}{{ tarjeta.rondas_totales }} vez{{ tarjeta.rondas_totales|pluralize:"es" }}{% else %}Sin límite{% endif %}</dd></div>
+            <div><dt>Estado</dt><dd>{% if tarjeta.activa %}<span class="jo-pn-estado jo-pn-estado--on">Activa</span>{% else %}<span class="jo-pn-estado">Pausada</span>{% endif %}</dd></div>
+        </dl>
+        {% else %}
+        <p class="jo-pn-nada">Este local aún no tiene tarjeta de fidelidad.</p>
+        {% endif %}
+        <p class="jo-pn-ayuda"><i class="ti ti-lock" aria-hidden="true"></i> La configura el dueño(a) del local.</p>
+    </section>
+    {% else %}
+    <section class="jo-pn-tarjeta jo-pn-config" aria-labelledby="pnConfig">
+        <div class="jo-pn-tarjeta-cabeza"><h3 id="pnConfig">{% if tarjeta %}Configuración{% else %}Crear mi tarjeta{% endif %}</h3></div>
+        <form method="post" class="jo-pn-form" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="tarjeta">
+            {% for error in form.non_field_errors %}<p class="jo-pn-error"><i class="ti ti-alert-circle" aria-hidden="true"></i> {{ error }}</p>{% endfor %}
+
+            <fieldset class="jo-pn-grupo">
+                <legend>Premios</legend>
+                <div class="jo-pn-final">
+                    {% include 'dashboard/_campo.html' with campo=form.visitas_requeridas %}
+                    {% include 'dashboard/_campo.html' with campo=form.recompensa_descripcion %}
+                </div>
+                <details class="jo-pn-niveles"{% if form.nivel1_visitas.value or form.nivel2_visitas.value or form.nivel1_recompensa.errors or form.nivel2_recompensa.errors or form.nivel1_visitas.errors or form.nivel2_visitas.errors %} open{% endif %}>
+                    <summary><i class="ti ti-stairs-up" aria-hidden="true"></i> Premios intermedios (opcional)</summary>
+                    <p class="jo-pn-ayuda-campo">Premia antes de llenar la tarjeta. Ej: a las 5 un café, a las 10 un postre y a las 20 (tarjeta llena) un 15% de descuento.</p>
+                    {% for v, r in niveles_form %}
+                    <div class="jo-pn-nivel">
+                        <label class="jo-pn-nivel-visitas">
+                            <span>A las</span> {{ v }} <span>visitas:</span>
+                        </label>
+                        <label class="jo-pn-nivel-premio"><span class="jo-ex-sr">Premio</span>{{ r }}</label>
+                        {% for e in v.errors %}<small class="jo-pn-error">{{ e }}</small>{% endfor %}
+                        {% for e in r.errors %}<small class="jo-pn-error">{{ e }}</small>{% endfor %}
+                    </div>
+                    {% endfor %}
+                </details>
+            </fieldset>
+
+            <fieldset class="jo-pn-grupo">
+                <legend>Al llenarla</legend>
+                {% include 'dashboard/_campo.html' with campo=form.al_completar %}
+                <div class="jo-pn-rondas" id="pnRondas">
+                    {% include 'dashboard/_campo.html' with campo=form.rondas %}
+                </div>
+            </fieldset>
+
+            <fieldset class="jo-pn-grupo">
+                <legend>Clientes nuevos</legend>
+                {% include 'dashboard/_campo.html' with campo=form.bienvenida_descripcion %}
+            </fieldset>
+
+            {% include 'dashboard/_campo.html' with campo=form.activa %}
+            <button type="submit" class="jo-pn-boton jo-pn-boton--rubi jo-pn-boton--ancho">{% if tarjeta %}Guardar cambios{% else %}Activar tarjeta{% endif %}</button>
+        </form>
+        {% if tarjeta %}
+        <p class="jo-pn-ayuda"><i class="ti ti-info-circle" aria-hidden="true"></i> Los cambios aplican desde ya. Los sellos y premios que tus clientes ya ganaron se conservan.</p>
+        {% endif %}
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // "Se termina" ya implica una sola vez: el límite de rondas solo aplica al reiniciar.
+    (() => {
+        const rondas = document.getElementById('pnRondas');
+        if (!rondas) return;
+        const actualizar = () => {
+            const termina = document.querySelector('input[name="al_completar"][value="terminar"]')?.checked;
+            rondas.hidden = !!termina;
+        };
+        document.querySelectorAll('input[name="al_completar"]').forEach((r) => r.addEventListener('change', actualizar));
+        actualizar();
+    })();
+</script>
+{% endblock %}

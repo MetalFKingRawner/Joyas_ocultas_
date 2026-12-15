@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load static gemas %}
+{% block title %}{% block titulo_seccion %}Panel{% endblock %} · {{ local.nombre }} — Joyas Ocultas{% endblock %}
+
+{% block content %}
+{% imagen_gema local.gema_principal as img_gema %}
+<div class="jo-pn" style="--gema: {{ local.gema_principal.color_hex }};">
+    <header class="jo-pn-cabeza">
+        <div class="jo-container jo-pn-cabeza-in">
+            <div class="jo-pn-identidad">
+                <span class="jo-pn-gema" aria-hidden="true">
+                    {% if img_gema %}<img src="{% static img_gema %}" alt="" decoding="async">{% else %}<i class="ti ti-diamond"></i>{% endif %}
+                </span>
+                <div>
+                    <span class="jo-pn-etiqueta"><i class="ti ti-building-store" aria-hidden="true"></i> Panel de negocio{% if rol == 'equipo' %} <span class="jo-pn-rol">Equipo</span>{% elif rol == 'staff' %} <span class="jo-pn-rol">Staff</span>{% endif %}</span>
+                    <h1 class="jo-pn-nombre">{{ local.nombre }}</h1>
+                </div>
+            </div>
+            <div class="jo-pn-cabeza-acciones">
+                {% if mis_locales|length > 1 %}
+                <label class="jo-pn-cambiar">
+                    <span class="jo-ex-sr">Cambiar de local</span>
+                    <select onchange="location.href = this.value">
+                        {% for l in mis_locales %}<option data-icono="building-store" value="{% url 'dashboard:local' l.slug %}"{% if l.pk == local.pk %} selected{% endif %}>{{ l.nombre }}</option>{% endfor %}
+                    </select>
+                    <i class="ti ti-chevron-down" aria-hidden="true"></i>
+                </label>
+                {% endif %}
+                <a href="{% url 'locales:detalle' local.slug %}" class="jo-pn-ver-ficha" target="_blank" rel="noopener">
+                    <i class="ti ti-eye" aria-hidden="true"></i> Ver mi ficha pública
+                </a>
+            </div>
+        </div>
+        <nav class="jo-container jo-pn-pestanas" aria-label="Secciones del panel">
+            <a href="{% url 'dashboard:local' local.slug %}" class="{% if seccion == 'resumen' %}jo-pn-pestana--activa{% endif %}"{% if seccion == 'resumen' %} aria-current="page"{% endif %}><i class="ti ti-chart-bar" aria-hidden="true"></i> Resumen</a>
+            <a href="{% url 'dashboard:resenas' local.slug %}" class="{% if seccion == 'resenas' %}jo-pn-pestana--activa{% endif %}"{% if seccion == 'resenas' %} aria-current="page"{% endif %}><i class="ti ti-message-star" aria-hidden="true"></i> Reseñas</a>
+            <a href="{% url 'dashboard:fidelidad' local.slug %}" class="{% if seccion == 'fidelidad' %}jo-pn-pestana--activa{% endif %}"{% if seccion == 'fidelidad' %} aria-current="page"{% endif %}><i class="ti ti-gift" aria-hidden="true"></i> Fidelidad{% if por_entregar %} <span class="jo-pn-globito" title="Recompensas por entregar">{{ por_entregar }}</span>{% endif %}</a>
+            <a href="{% url 'dashboard:qr' local.slug %}" class="{% if seccion == 'qr' %}jo-pn-pestana--activa{% endif %}"{% if seccion == 'qr' %} aria-current="page"{% endif %}><i class="ti ti-qrcode" aria-hidden="true"></i> Mi QR</a>
+            {% if es_dueno %}
+            <a href="{% url 'dashboard:editar' local.slug %}" class="{% if seccion == 'editar' %}jo-pn-pestana--activa{% endif %}"{% if seccion == 'editar' %} aria-current="page"{% endif %}><i class="ti ti-edit" aria-hidden="true"></i> Editar ficha</a>
+            <a href="{% url 'dashboard:menu' local.slug %}" class="{% if seccion == 'menu' %}jo-pn-pestana--activa{% endif %}"{% if seccion == 'menu' %} aria-current="page"{% endif %}><i class="ti ti-tools-kitchen-2" aria-hidden="true"></i> Menú</a>
+            <a href="{% url 'dashboard:equipo' local.slug %}" class="{% if seccion == 'equipo' %}jo-pn-pestana--activa{% endif %}"{% if seccion == 'equipo' %} aria-current="page"{% endif %}><i class="ti ti-users-group" aria-hidden="true"></i> Equipo</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <div class="jo-container jo-pn-cuerpo">
+        {% block panel %}{% endblock %}
+    </div>
+</div>
+{% endblock %}

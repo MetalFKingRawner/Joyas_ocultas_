@@ -1,0 +1,83 @@
+﻿{% extends 'dashboard/_base_panel.html' %}
+{% load static gemas %}
+{% block titulo_seccion %}Mi QR{% endblock %}
+
+{% block panel %}
+{% imagen_gema local.gema_principal as img_gema %}
+<div class="jo-pn-barra jo-pn-no-imprimir">
+    <div>
+        <h2 class="jo-pn-titulo">Tu QR</h2>
+        <p class="jo-pn-sub">Es la puerta de entrada: al escanearlo, tus clientes registran su visita y ganan su gema.</p>
+    </div>
+</div>
+
+{% if url_escaneo %}
+<div class="jo-pn-dos jo-pn-dos--qr">
+    {# Cartel listo para imprimir (al imprimir solo sale esto) #}
+    <div class="jo-pn-cartel" id="pnCartel">
+        <div class="jo-pn-cartel-cabeza">
+            <span class="jo-pn-cartel-marca"><i class="ti ti-diamond" aria-hidden="true"></i> Joyas Ocultas</span>
+            <span class="jo-pn-cartel-lema">Tu mood. Tu lugar.</span>
+        </div>
+        <p class="jo-pn-cartel-titulo">¡Escanéame y gana la gema {{ local.gema_principal.nombre }}!</p>
+        <div class="jo-pn-cartel-qr{% if not es_dueno %} jo-pn-qr-protegido{% endif %}" oncontextmenu="return false" ondragstart="return false">
+            {{ qr_svg }}
+            {% if img_gema %}<img src="{% static img_gema %}" alt="" class="jo-pn-cartel-gema" aria-hidden="true">{% endif %}
+        </div>
+        <p class="jo-pn-cartel-local">{{ local.nombre }}</p>
+        <ol class="jo-pn-cartel-pasos">
+            <li><span>1</span> Abre la cámara</li>
+            <li><span>2</span> Escanea el código</li>
+            <li><span>3</span> ¡Colecciona tu gema!</li>
+        </ol>
+        <img src="{% static 'img/neg_qr.webp' %}" alt="" class="jo-pn-cartel-explorador" aria-hidden="true">
+    </div>
+
+    <div class="jo-pn-columna jo-pn-no-imprimir">
+        {% if es_dueno %}
+        <section class="jo-pn-tarjeta">
+            <div class="jo-pn-tarjeta-cabeza"><h3>Llévatelo</h3></div>
+            <div class="jo-pn-botones">
+                <button type="button" class="jo-pn-boton jo-pn-boton--rubi" onclick="window.print()"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir cartel</button>
+                <a href="{% url 'visitas:qr_imagen' local.qr.codigo_unico %}?descargar=1" class="jo-pn-boton" download><i class="ti ti-download" aria-hidden="true"></i> Descargar QR (PNG)</a>
+            </div>
+            <p class="jo-pn-ayuda">El PNG viene en alta resolución, por si quieres ponerlo en tu menú o tus mesas. Evita publicarlo en redes: cualquiera podría registrar su visita sin venir.</p>
+        </section>
+        {% else %}
+        <section class="jo-pn-tarjeta">
+            <div class="jo-pn-tarjeta-cabeza"><h3><i class="ti ti-lock" aria-hidden="true"></i> Solo para mostrar</h3></div>
+            <p class="jo-pn-ayuda">Puedes enseñar este QR a un cliente si el cartel no está a la mano. Para imprimirlo o descargarlo, pídeselo al dueño(a) del local.</p>
+        </section>
+        {% endif %}
+        <section class="jo-pn-tarjeta">
+            <div class="jo-pn-tarjeta-cabeza"><h3>Consejos para que lo escaneen</h3></div>
+            <ul class="jo-pn-consejos">
+                <li><i class="ti ti-map-pin" aria-hidden="true"></i> Ponlo donde la gente espera: la caja, la barra o cada mesa.</li>
+                <li><i class="ti ti-message-circle" aria-hidden="true"></i> Menciónalo al cobrar: «¿Ya ganaste tu gema de aquí?».</li>
+                <li><i class="ti ti-gift" aria-hidden="true"></i> Si tienes tarjeta de fidelidad, cuéntales cuánto les falta para su recompensa.</li>
+                <li><i class="ti ti-shield-check" aria-hidden="true"></i> Cada cuenta solo suma una visita por día, así que no hace falta vigilarlo.</li>
+            </ul>
+        </section>
+        {% if es_dueno %}
+        <section class="jo-pn-tarjeta jo-pn-regenerar">
+            <div class="jo-pn-tarjeta-cabeza"><h3><i class="ti ti-refresh" aria-hidden="true"></i> ¿Tu QR anda circulando?</h3></div>
+            <p class="jo-pn-ayuda">Si sospechas que alguien comparte fotos de tu QR para registrar visitas sin venir, genera uno nuevo. <strong>El anterior deja de funcionar al momento</strong>, así que tendrás que imprimir y colocar el nuevo. Los sellos y gemas de tus clientes no se pierden.</p>
+            <form method="post" onsubmit="return confirm('¿Generar un QR nuevo? El QR actual (y los carteles impresos) dejarán de registrar visitas.');">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="regenerar">
+                <button type="submit" class="jo-pn-boton jo-pn-boton--peligro"><i class="ti ti-refresh" aria-hidden="true"></i> Generar QR nuevo</button>
+            </form>        </section>
+        {% endif %}
+        <p class="jo-pn-ayuda"><i class="ti ti-info-circle" aria-hidden="true"></i> Tú y tu equipo pueden escanearlo para probar: sus propias visitas no se cuentan.</p>
+    </div>
+</div>
+{% else %}
+<div class="jo-pn-tarjeta jo-pn-vacio">
+    <img src="{% static 'img/nos_confundido.webp' %}" alt="" loading="lazy" decoding="async">
+    <div>
+        <strong>Tu local aún no tiene QR</strong>
+        <p>Escríbenos y lo generamos en un momento.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

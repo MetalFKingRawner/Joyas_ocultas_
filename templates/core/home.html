@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Joyas Ocultas — Tu mood. Tu lugar.{% endblock %}
+
+{% block content %}
+
+{# ============ INICIO ============ #}
+<section class="jo-inicio">
+    <span class="jo-inicio-brillo" aria-hidden="true">
+        <i style="--gema: var(--color-rubi); --x: 8%; --y: 18%; --d: 0s;"></i>
+        <i style="--gema: var(--color-zafiro); --x: 88%; --y: 12%; --d: -2s;"></i>
+        <i style="--gema: var(--color-jade); --x: 46%; --y: 86%; --d: -4s;"></i>
+        <i style="--gema: var(--color-amatista); --x: 94%; --y: 70%; --d: -1s;"></i>
+        <i style="--gema: var(--color-ambar); --x: 3%; --y: 78%; --d: -3s;"></i>
+    </span>
+
+    <div class="jo-container jo-inicio-grid">
+        <div class="jo-inicio-texto">
+            <span class="jo-eyebrow"><i class="ti ti-{% if momento.clave == 'tarde' %}map-pin-heart{% else %}{{ momento.icono }}{% endif %}"></i> {{ momento.saludo }}</span>
+            <h1 class="jo-h1 jo-inicio-titulo">Tu mood.<br><em>Tu lugar.</em></h1>
+            <p class="jo-inicio-sub">{{ momento.sub }}</p>
+
+            <div class="jo-inicio-acciones">
+                <a href="{% url 'locales:explorar' %}" class="jo-btn-primary">Explorar joyas <i class="ti ti-arrow-right"></i></a>
+                {% if not user.is_authenticated %}
+                <a href="{% url 'usuarios:registro' %}" class="jo-btn-suave"><i class="ti ti-id-badge-2"></i> Crear mi pasaporte</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="jo-inicio-arte" aria-hidden="true">
+            <span class="jo-inicio-halo"></span>
+            <img src="{% static pose_inicio.0 %}" alt="" class="jo-inicio-explorador" width="{{ pose_inicio.1 }}" height="{{ pose_inicio.2 }}" fetchpriority="high">
+            <span class="jo-inicio-chip jo-inicio-chip-a"><i class="ti ti-diamond"></i> +1 gema</span>
+            <span class="jo-inicio-chip jo-inicio-chip-b"><i class="ti ti-award"></i> ¡Logro!</span>
+        </div>
+
+        <div class="jo-inicio-moods">
+            <p class="jo-inicio-moods-titulo">¿Cómo te sientes hoy?</p>
+            <div class="jo-inicio-moods-tira">
+                {% for mood in moods %}
+                <a href="{% url 'locales:explorar' %}?mood={{ mood.slug }}" class="jo-mood-pill">
+                    <i class="ti ti-{{ mood.icono|default:'sparkles' }}"></i> {{ mood.nombre }}
+                </a>
+                {% empty %}
+                <p class="jo-inicio-vacio">Aún no hay moods cargados en el admin.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ============ HOLA (solo con sesión iniciada) ============ #}
+{% if explorador %}
+<section class="jo-container jo-hola-wrap">
+    <a href="{% url 'usuarios:pasaporte' %}" class="jo-hola jo-reveal">
+        <img src="{% static 'img/home_hola.webp' %}" alt="" class="jo-hola-img" loading="lazy" decoding="async">
+        <div class="jo-hola-cuerpo">
+            <span class="jo-hola-eyebrow">¡Qué gusto verte de nuevo!</span>
+            <strong class="jo-hola-nombre">Hola, {{ user.first_name|default:user.username }}</strong>
+            <span class="jo-hola-rango"><i class="ti ti-award"></i> {{ explorador.rango.nombre }}</span>
+
+            <div class="jo-hola-gemas" aria-label="{{ explorador.coleccion.obtenidas }} de {{ explorador.coleccion.espacios|length }} tipos de gema">
+                {% for e in explorador.coleccion.espacios %}
+                <span class="jo-hola-gema{% if not e.obtenida %} jo-hola-gema-falta{% endif %}" style="--gema: {{ e.tipo.color_hex }};" title="{{ e.tipo.nombre }}">
+                    {% if e.imagen %}<img src="{% static e.imagen %}" alt="" loading="lazy" decoding="async">{% else %}<i class="ti ti-diamond"></i>{% endif %}
+                </span>
+                {% endfor %}
+            </div>
+
+            {% if explorador.meta %}
+            <div class="jo-hola-meta">
+                <span><i class="ti ti-target-arrow"></i> Próxima meta: <strong>{{ explorador.meta.nombre }}</strong> · {{ explorador.meta.progreso }} de {{ explorador.meta.meta }}</span>
+                <span class="jo-hola-barra"><span style="width: {{ explorador.meta.porcentaje }}%;"></span></span>
+            </div>
+            {% endif %}
+        </div>
+        <span class="jo-hola-ir">Mi pasaporte <i class="ti ti-arrow-right"></i></span>
+    </a>
+</section>
+{% endif %}
+
+{# ============ TU JOYA DE HOY ============ #}
+{% if joyas_hoy %}{% include 'core/_joya_hoy.html' %}{% endif %}
+
+{# ============ CÓMO FUNCIONA ============ #}
+<section class="jo-how jo-reveal">
+    <div class="jo-container">
+        <span class="jo-eyebrow jo-eyebrow--center"><i class="ti ti-route"></i> Tu ruta de exploración</span>
+        <h2 class="jo-h2">Cómo funciona</h2>
+        <p class="jo-how-subtitle">Cuatro pasos, un descubrimiento real cada vez.</p>
+
+        <div class="jo-trail">
+            <svg class="jo-trail-line" viewBox="0 0 700 100" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M 20 75 C 130 15, 220 15, 330 55 S 480 95, 590 45 S 650 20, 680 30" />
+            </svg>
+            <ol class="jo-trail-steps">
+                <li class="jo-trail-step">
+                    <div class="jo-trail-pin">
+                        <div class="jo-trail-pin-inner">
+                            <img src="{% static 'img/explorador_paso1_buscar.webp' %}" alt="" loading="lazy" decoding="async">
+                        </div>
+                        <span class="jo-trail-num">1</span>
+                    </div>
+                    <div class="jo-trail-texto">
+                        <strong>Busca por mood</strong>
+                        <p>Dinos cómo te sientes y te mostramos lugares a tu medida.</p>
+                    </div>
+                </li>
+                <li class="jo-trail-step">
+                    <div class="jo-trail-pin">
+                        <div class="jo-trail-pin-inner">
+                            <img src="{% static 'img/explorador_paso2_descubre.webp' %}" alt="" loading="lazy" decoding="async">
+                        </div>
+                        <span class="jo-trail-num">2</span>
+                    </div>
+                    <div class="jo-trail-texto">
+                        <strong>Descubre el lugar</strong>
+                        <p>Fotos, horarios y lo que lo hace especial.</p>
+                    </div>
+                </li>
+                <li class="jo-trail-step">
+                    <div class="jo-trail-pin">
+                        <div class="jo-trail-pin-inner">
+                            <img src="{% static 'img/explorador_paso3_escanea.webp' %}" alt="" loading="lazy" decoding="async">
+                        </div>
+                        <span class="jo-trail-num">3</span>
+                    </div>
+                    <div class="jo-trail-texto">
+                        <strong>Visita y escanea</strong>
+                        <p>Al llegar, escanea el código QR del local.</p>
+                    </div>
+                </li>
+                <li class="jo-trail-step">
+                    <div class="jo-trail-pin">
+                        <div class="jo-trail-pin-inner">
+                            <img src="{% static 'img/explorador_paso4_gema.webp' %}" alt="" loading="lazy" decoding="async">
+                        </div>
+                        <span class="jo-trail-num">4</span>
+                    </div>
+                    <div class="jo-trail-texto">
+                        <strong>Colecciona tu gema</strong>
+                        <p>Suma gemas, desbloquea logros y gana premios.</p>
+                    </div>
+                </li>
+            </ol>
+        </div>
+    </div>
+</section>
+
+{# ============ JOYAS DESTACADAS ============ #}
+<section class="jo-destacadas jo-reveal">
+    <div class="jo-container">
+        <div class="jo-destacadas-head">
+            <img src="{% static 'img/home_binoculares.webp' %}" alt="" class="jo-destacadas-img" loading="lazy" decoding="async">
+            <div>
+                <span class="jo-eyebrow"><i class="ti ti-sparkles"></i> Recién descubiertas</span>
+                <h2 class="jo-h2">Joyas destacadas</h2>
+                <p>Elegidas al azar de nuestra colección.</p>
+            </div>
+            <a href="{% url 'locales:explorar' %}" class="jo-destacadas-todas">Ver todas <i class="ti ti-arrow-right"></i></a>
+        </div>
+
+        {% if locales_destacados %}
+        <div class="jo-carrusel" tabindex="0" aria-label="Joyas destacadas, desliza para ver más">
+            {% for local in locales_destacados %}
+            <a href="{% url 'locales:detalle' local.slug %}" class="jo-card jo-carrusel-item">
+                <div class="jo-card-photo">
+                    {% include 'locales/_foto_local.html' with local=local foto=local.fotos.all|first %}
+                </div>
+                <div class="jo-card-body">
+                    <div class="jo-card-top">
+                        <span class="jo-h2">{{ local.nombre }}</span>
+                        <span class="jo-gem-badge" style="background: {{ local.gema_principal.color_hex }};">
+                            {{ local.gema_principal.nombre }}
+                        </span>
+                    </div>
+                    <p>{{ local.descripcion_corta }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="jo-inicio-vacio">Aún no hay locales cargados en el admin.</p>
+        {% endif %}
+    </div>
+</section>
+
+{# ============ PASAPORTE ============ #}
+<section class="jo-container jo-pase-wrap">
+    <div class="jo-pase jo-reveal">
+        <div class="jo-pase-texto">
+            <span class="jo-pase-eyebrow"><i class="ti ti-id-badge-2"></i> Tu pasaporte de explorador</span>
+            <h2 class="jo-pase-titulo">Colecciona las 5 gemas</h2>
+            <p>Cada lugar guarda una gema. Visítalo, escanea su QR y súmala a tu pasaporte para subir de rango y desbloquear logros.</p>
+            <div class="jo-pase-gemas">
+                {% for e in gemas_muestra %}
+                <span class="jo-pase-gema" style="--gema: {{ e.tipo.color_hex }}; --i: {{ forloop.counter0 }};" title="{{ e.tipo.nombre }}">
+                    {% if e.imagen %}<img src="{% static e.imagen %}" alt="{{ e.tipo.nombre }}" loading="lazy" decoding="async">{% else %}<i class="ti ti-diamond"></i>{% endif %}
+                </span>
+                {% endfor %}
+            </div>
+            {% if user.is_authenticated %}
+            <a href="{% url 'usuarios:pasaporte' %}" class="jo-btn-claro">Ver mi pasaporte <i class="ti ti-arrow-right"></i></a>
+            {% else %}
+            <a href="{% url 'usuarios:registro' %}" class="jo-btn-claro">Crear mi pasaporte <i class="ti ti-arrow-right"></i></a>
+            {% endif %}
+        </div>
+        <img src="{% static 'img/home_gema.webp' %}" alt="" class="jo-pase-img" loading="lazy" decoding="async">
+    </div>
+</section>
+
+{# ============ PARA NEGOCIOS ============ #}
+<section class="jo-business jo-reveal" id="negocios">
+    <div class="jo-business-inner">
+        <div class="jo-business-copy">
+            <span class="jo-eyebrow"><i class="ti ti-building-store"></i> Para dueños de negocio</span>
+            <h2 class="jo-italic">¿Tienes un negocio con alma?</h2>
+            <p>Únete a Joyas Ocultas: visibilidad real ante exploradores que ya buscan lugares como el tuyo, cero costo durante el piloto.</p>
+            <ul class="jo-business-trust">
+                <li><i class="ti ti-circle-check"></i> Cero costo mientras dure el piloto</li>
+                <li><i class="ti ti-circle-check"></i> Tu propio código QR físico desde el día uno</li>
+                <li><i class="ti ti-circle-check"></i> Datos reales de quién te visita y cuándo</li>
+            </ul>
+            <a href="{% url 'para_negocios' %}" class="jo-btn-primary">Conoce cómo funciona <i class="ti ti-arrow-right"></i></a>
+        </div>
+
+        <div class="jo-negocios-arte">
+            <img src="{% static 'img/home_negocios.webp' %}" alt="" class="jo-negocios-img" loading="lazy" decoding="async">
+
+            {% include 'partials/_panel_preview.html' %}
+        </div>
+    </div>
+</section>
+
+{% include 'partials/_footer.html' %}
+
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/joya_hoy.js' %}"></script>{% endblock %}

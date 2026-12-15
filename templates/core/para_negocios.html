@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Para negocios — Joyas Ocultas{% endblock %}
+{% block content %}
+
+{# ============ INICIO ============ #}
+<section class="jo-inicio jo-neg-inicio">
+    <span class="jo-inicio-brillo" aria-hidden="true">
+        <i style="--gema: var(--color-rubi); --x: 8%; --y: 18%; --d: 0s;"></i>
+        <i style="--gema: var(--color-ambar); --x: 92%; --y: 12%; --d: -2s;"></i>
+        <i style="--gema: var(--color-jade); --x: 48%; --y: 92%; --d: -4s;"></i>
+        <i style="--gema: var(--color-zafiro); --x: 96%; --y: 70%; --d: -1s;"></i>
+        <i style="--gema: var(--color-amatista); --x: 4%; --y: 78%; --d: -3s;"></i>
+    </span>
+    <div class="jo-container jo-neg-inicio-grid">
+        <div class="jo-neg-inicio-texto">
+            <span class="jo-eyebrow"><i class="ti ti-building-store"></i> Para negocios</span>
+            <h1 class="jo-h1 jo-neg-titulo">Tu negocio tiene alma. <em>Queremos mostrársela a Oaxaca.</em></h1>
+            <p class="jo-neg-sub">Joyas Ocultas lleva hasta tu puerta a exploradores que buscan justo lo que tú ofreces, sin competir contra el presupuesto de las grandes cadenas.</p>
+            <div class="jo-inicio-acciones">
+                <a href="#postular" class="jo-btn-primary">Postular mi negocio <i class="ti ti-arrow-right"></i></a>
+                <a href="#como" class="jo-btn-suave"><i class="ti ti-route"></i> Ver cómo funciona</a>
+            </div>
+            <ul class="jo-neg-sellos">
+                <li><i class="ti ti-gift"></i> Gratis en el piloto</li>
+                <li><i class="ti ti-lock-open"></i> Sin contrato forzoso</li>
+                <li><i class="ti ti-qrcode"></i> Tu QR desde el día uno</li>
+            </ul>
+        </div>
+        <div class="jo-neg-inicio-arte" aria-hidden="true">
+            <span class="jo-inicio-halo"></span>
+            <img src="{% static 'img/neg_rubi.webp' %}" alt="" class="jo-neg-inicio-img" width="408" height="640" fetchpriority="high">
+        </div>
+    </div>
+</section>
+
+{# ============ QUÉ RECIBES ============ #}
+<section class="jo-neg-recibes jo-reveal">
+    <div class="jo-container">
+        <div class="jo-nos-cabeza">
+            <span class="jo-eyebrow jo-eyebrow--center"><i class="ti ti-sparkles"></i> Lo que recibes</span>
+            <h2 class="jo-h2">Todo lo que tu joya necesita para brillar</h2>
+            <p>Sin costo durante el piloto. Nosotros nos encargamos de la parte difícil.</p>
+        </div>
+        <div class="jo-neg-recibes-grid">
+            <div class="jo-neg-beneficios" tabindex="0" aria-label="Beneficios, desliza para ver más">
+                {% for icono, titulo, texto in beneficios %}
+                <div class="jo-neg-beneficio">
+                    <span class="jo-neg-beneficio-icono" aria-hidden="true"><i class="ti {{ icono }}"></i></span>
+                    <strong>{{ titulo }}</strong>
+                    <p>{{ texto }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="jo-neg-panel">
+                {% include 'partials/_panel_preview.html' %}
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ============ CÓMO FUNCIONA ============ #}
+<section class="jo-container jo-neg-como jo-reveal" id="como">
+    <div class="jo-neg-como-arte" aria-hidden="true">
+        <span class="jo-inicio-halo"></span>
+        <img src="{% static 'img/neg_qr.webp' %}" alt="" class="jo-neg-como-img" loading="lazy" decoding="async">
+    </div>
+    <div class="jo-neg-como-texto">
+        <span class="jo-eyebrow"><i class="ti ti-route"></i> Cómo funciona</span>
+        <h2 class="jo-h2">De tu postulación a tu primer explorador</h2>
+        <ol class="jo-neg-pasos">
+            {% for icono, titulo, texto in pasos %}
+            <li class="jo-neg-paso">
+                <span class="jo-neg-paso-pin" aria-hidden="true"><i class="ti {{ icono }}"></i><b>{{ forloop.counter }}</b></span>
+                <div>
+                    <strong>{{ titulo }}</strong>
+                    <p>{{ texto }}</p>
+                </div>
+            </li>
+            {% endfor %}
+        </ol>
+    </div>
+</section>
+
+{# ============ TU CAMINO CON NOSOTROS ============ #}
+<section class="jo-neg-camino-wrap jo-reveal">
+    <div class="jo-container">
+        <div class="jo-nos-cabeza">
+            <span class="jo-eyebrow jo-eyebrow--center"><i class="ti ti-map-2"></i> Tu camino con nosotros</span>
+            <h2 class="jo-h2">Empezamos juntos, sin letras chiquitas</h2>
+            <p>Primero queremos que lo veas funcionar. Lo demás viene después, y solo si te convence.</p>
+        </div>
+        <div class="jo-neg-camino-grid">
+            <ol class="jo-neg-camino">
+                {% for gema, icono, titulo, cuando, texto in camino %}
+                <li class="jo-neg-etapa" style="--gema: var(--color-{{ gema }});">
+                    <span class="jo-neg-etapa-pin" aria-hidden="true"><i class="ti {{ icono }}"></i></span>
+                    <div class="jo-neg-etapa-tarjeta">
+                        <span class="jo-neg-etapa-cuando">{{ cuando }}</span>
+                        <strong>{{ titulo }}</strong>
+                        <p>{{ texto }}</p>
+                    </div>
+                </li>
+                {% endfor %}
+            </ol>
+            <div class="jo-neg-fundador">
+                <img src="{% static 'img/neg_festeja.webp' %}" alt="" class="jo-neg-fundador-img" loading="lazy" decoding="async">
+                <div class="jo-neg-fundador-insignia">
+                    <i class="ti ti-award" aria-hidden="true"></i>
+                    <div>
+                        <strong>Socio Fundador</strong>
+                        <span>Solo para los pioneros del mapa</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ============ UN TRATO JUSTO ============ #}
+<section class="jo-container jo-neg-trato-wrap jo-reveal">
+    <div class="jo-neg-trato">
+        <img src="{% static 'img/neg_guino.webp' %}" alt="" class="jo-neg-trato-img" loading="lazy" decoding="async">
+        <div class="jo-neg-trato-cabeza">
+            <span class="jo-pase-eyebrow"><i class="ti ti-heart-handshake"></i> Un trato justo</span>
+            <h2 class="jo-neg-trato-titulo">Crecemos contigo, no a costa tuya.</h2>
+        </div>
+        <div class="jo-neg-trato-cols">
+            <div class="jo-neg-trato-col">
+                <h3><i class="ti ti-hand-finger-right"></i> Te pedimos</h3>
+                <ul>{% for t in pide %}<li>{{ t }}</li>{% endfor %}</ul>
+            </div>
+            <div class="jo-neg-trato-col">
+                <h3><i class="ti ti-shield-check"></i> Te prometemos</h3>
+                <ul>{% for t in promete %}<li>{{ t }}</li>{% endfor %}</ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ============ PREGUNTAS FRECUENTES ============ #}
+<section class="jo-container jo-neg-faq-wrap jo-reveal">
+    <div class="jo-nos-cabeza">
+        <span class="jo-eyebrow jo-eyebrow--center"><i class="ti ti-help-circle"></i> Preguntas frecuentes</span>
+        <h2 class="jo-h2">¿Tienes dudas?</h2>
+    </div>
+    <div class="jo-neg-faq">
+        {% for pregunta, respuesta in preguntas %}
+        <details class="jo-neg-pregunta">
+            <summary>{{ pregunta }} <i class="ti ti-chevron-down" aria-hidden="true"></i></summary>
+            <p>{{ respuesta }}</p>
+        </details>
+        {% endfor %}
+    </div>
+</section>
+
+{# ============ POSTULAR ============ #}
+<section class="jo-neg-postular-wrap" id="postular">
+    <div class="jo-container">
+        <div class="jo-neg-postular">
+            <div class="jo-neg-postular-intro">
+                <img src="{% static 'img/neg_llamando.webp' %}" alt="" class="jo-neg-postular-img" loading="lazy" decoding="async">
+                <div>
+                    <h2 class="jo-italic">¿Tu negocio es una joya oculta?</h2>
+                    <p>Cuéntanos de tu lugar y te contactamos para conocerlo. Seguimos sumando joyas aunque el piloto ya esté en marcha.</p>
+                </div>
+            </div>
+
+            {% if enviado %}
+            <div class="jo-neg-gracias" role="status">
+                <span class="jo-neg-gracias-icono" aria-hidden="true"><i class="ti ti-circle-check"></i></span>
+                <strong>¡Recibimos tu postulación!</strong>
+                <p>Gracias por querer ser parte de Joyas Ocultas. Te contactaremos en los próximos días para conocer tu lugar.</p>
+                <a href="{% url 'locales:explorar' %}" class="jo-btn-suave">Mientras tanto, explora otras joyas <i class="ti ti-arrow-right"></i></a>
+            </div>
+            {% else %}
+            <form method="post" action="{% url 'para_negocios' %}#postular" class="jo-neg-form" novalidate>
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div class="jo-neg-form-error">{{ form.non_field_errors|join:' ' }}</div>{% endif %}
+                <div class="jo-neg-campos">
+                    {% for campo in form %}
+                    <label class="jo-neg-campo{% if campo.name == 'mensaje' or campo.name == 'ubicacion' %} jo-neg-campo--ancho{% endif %}{% if campo.errors %} jo-neg-campo--error{% endif %}">
+                        <span>{{ campo.label|capfirst }}{% if campo.field.required %} <b aria-hidden="true">*</b>{% endif %}</span>
+                        {{ campo }}
+                        {% for e in campo.errors %}<small>{{ e }}</small>{% endfor %}
+                    </label>
+                    {% endfor %}
+                </div>
+                <div class="jo-neg-enviar">
+                    <button type="submit" name="via" value="admin" class="jo-btn-primary"><i class="ti ti-send"></i> Enviar postulación</button>
+                    {% if whatsapp %}
+                    <span class="jo-neg-o">o</span>
+                    <button type="submit" name="via" value="whatsapp" class="jo-btn-whatsapp"><i class="ti ti-brand-whatsapp"></i> Enviar vía WhatsApp</button>
+                    {% endif %}
+                </div>
+                <p class="jo-neg-aviso"><i class="ti ti-lock"></i> Solo usamos tus datos para contactarte sobre tu postulación.</p>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+{% include 'partials/_footer.html' %}
+
+{% endblock %}

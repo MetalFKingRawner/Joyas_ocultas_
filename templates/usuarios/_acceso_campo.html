@@ -1,0 +1,13 @@
+{# Un campo de los formularios de acceso. Uso: {% include 'usuarios/_acceso_campo.html' with campo=form.username icono='user' %} #}
+<div class="jo-acceso-campo{% if campo.errors %} jo-acceso-campo--error{% endif %}">
+    <label for="{{ campo.id_for_label }}">{{ campo.label }}{% if not campo.field.required %} <span>(opcional)</span>{% endif %}</label>
+    <div class="jo-acceso-control{% if campo.field.widget.input_type == 'password' %} jo-acceso-control--clave{% endif %}">
+        {% if icono %}<i class="ti ti-{{ icono }}" aria-hidden="true"></i>{% endif %}
+        {{ campo }}
+        {% if campo.field.widget.input_type == 'password' %}
+        <button type="button" class="jo-acceso-ojo" aria-label="Mostrar contraseña" aria-pressed="false"><i class="ti ti-eye"></i></button>
+        {% endif %}
+    </div>
+    {% if campo.help_text and campo.name != 'password1' %}<small>{{ campo.help_text }}</small>{% endif %}
+    {% for e in campo.errors %}<small class="jo-acceso-error"><i class="ti ti-alert-circle"></i> {{ e }}</small>{% endfor %}
+</div>

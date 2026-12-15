@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% load static gemas %}
+{% block title %}{{ local.nombre }} te invitó — Joyas Ocultas{% endblock %}
+{% block content %}
+{% imagen_gema local.gema_principal as img_gema %}
+<section class="jo-vi" style="--gema: {{ local.gema_principal.color_hex }};">
+    <div class="jo-vi-tarjeta jo-reveal">
+        <div class="jo-vi-escena">
+            <span class="jo-vi-rayos" aria-hidden="true"></span>
+            <div class="jo-vi-gema jo-vi-gema--bloqueada" aria-hidden="true">
+                {% if img_gema %}<img src="{% static img_gema %}" alt="" decoding="async">{% else %}<i class="ti ti-diamond"></i>{% endif %}
+                <span class="jo-vi-candado"><i class="ti ti-lock"></i></span>
+            </div>
+            <img class="jo-vi-explorador" src="{% static 'img/home_hola.webp' %}" alt="" decoding="async">
+            <span class="jo-vi-chip"><i class="ti ti-building-store" aria-hidden="true"></i> {{ local.nombre }} te invitó</span>
+        </div>
+
+        <div class="jo-vi-cuerpo">
+            <h1 class="jo-vi-titulo">Bienvenido a Joyas Ocultas</h1>
+            <p class="jo-vi-texto">Tu mood. Tu lugar. Descubre rincones con alma y colecciona una gema cada vez que los visitas, empezando por {{ local.nombre }}, justo ahora.</p>
+
+            <div class="jo-vi-aviso jo-vi-aviso--gema">
+                <i class="ti ti-diamond" aria-hidden="true"></i>
+                <p>Estás a un paso de desbloquear la gema <strong>{{ local.gema_principal.nombre }}</strong>. Crea tu pasaporte gratis y tu visita queda registrada al momento.</p>
+            </div>
+
+            <div class="jo-vi-acciones">
+                <a href="{{ url_registro }}" class="jo-vi-boton jo-vi-boton--grande">Crear mi pasaporte <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+                <a href="{{ url_login }}" class="jo-vi-boton jo-vi-boton--suave">Ya tengo cuenta · Iniciar sesión</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

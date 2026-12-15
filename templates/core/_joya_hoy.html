@@ -1,0 +1,46 @@
+{% load l10n %}
+{% comment %}
+"Tu joya de hoy". Se mandan varias opciones ya ordenadas (locales/recomendacion.py):
+se ve la primera y "Otra opción" muestra la siguiente (static/js/joya_hoy.js).
+Si el navegador ya tiene permiso de ubicación, el JS acomoda las 3 primeras por cercanía.
+{% endcomment %}
+<section class="jo-container jo-hoy-wrap jo-reveal" aria-labelledby="joyaHoyTitulo" data-joya-hoy data-fecha="{% now 'Y-m-d' %}">
+    <header class="jo-hoy-cabeza">
+        <span class="jo-eyebrow"><i class="ti ti-sparkles" aria-hidden="true"></i> Tu joya de hoy</span>
+        <h2 class="jo-hoy-titulo" id="joyaHoyTitulo">{% if user.is_authenticated %}Hoy te recomendamos{% else %}Hoy podrías descubrir{% endif %}</h2>
+    </header>
+    <div class="jo-hoy-opciones" aria-live="polite">
+        {% for r in joyas_hoy %}
+        {% with local=r.local %}
+        <article class="jo-hoy" data-opcion="{{ forloop.counter0 }}" style="--gema: {{ local.gema_principal.color_hex }};"
+                 {% if local.latitud is not None and local.longitud is not None %}data-lat="{{ local.latitud|unlocalize }}" data-lng="{{ local.longitud|unlocalize }}"{% endif %}
+                 {% if not forloop.first %}hidden{% endif %}>
+            <a href="{% url 'locales:detalle' local.slug %}" class="jo-hoy-foto" tabindex="-1" aria-hidden="true">
+                {% include 'locales/_foto_local.html' with local=local foto=r.foto %}
+                <span class="jo-hoy-gema"><i class="ti ti-diamond" aria-hidden="true"></i> Joya {{ local.gema_principal.nombre }}</span>
+            </a>
+            <div class="jo-hoy-cuerpo">
+                <span class="jo-hoy-horario{% if r.abierto_ahora %} jo-hoy-horario--abierto{% endif %}"><i aria-hidden="true"></i>{% if r.abierto_ahora %}Abierto ahora{% else %}Cerrado · abre {{ local.horario_apertura|time:"g:i a" }}{% endif %}</span>
+                <h3 class="jo-hoy-nombre">{{ local.nombre }}</h3>
+                <p class="jo-hoy-desc">{{ local.descripcion_corta }}</p>
+                <p class="jo-hoy-porque">¿Por qué esta?</p>
+                <ul class="jo-hoy-razones">
+                    {% for icono, texto in r.razones %}
+                    <li><i class="ti ti-{{ icono }}" aria-hidden="true"></i> {{ texto }}</li>
+                    {% endfor %}
+                    <li class="jo-hoy-distancia" hidden><i class="ti ti-map-pin" aria-hidden="true"></i> <span></span></li>
+                </ul>
+                <div class="jo-hoy-acciones">
+                    <a href="{% url 'locales:detalle' local.slug %}" class="jo-btn-primary jo-hoy-ir">Me interesa <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+                    {% if joyas_hoy|length > 1 %}
+                    <button type="button" class="jo-hoy-otra" data-otra><i class="ti ti-refresh" aria-hidden="true"></i> Otra opción</button>
+                    {% endif %}
+                    {% include 'usuarios/_boton_quiero_ir.html' with local=local guardado=r.quiero_ir estilo='hoy' %}
+                </div>
+            </div>
+        </article>
+        {% endwith %}
+        {% endfor %}
+    </div>
+    <p class="jo-hoy-nota"><i class="ti ti-shield-check" aria-hidden="true"></i> {% if user.is_authenticated %}La elegimos con tu pasaporte y la hora del día.{% else %}La elegimos con la hora del día; con tu pasaporte sería aún más tuya.{% endif %} Tu ubicación nunca sale de tu teléfono.</p>
+</section>

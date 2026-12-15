@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load static gemas %}
+{% block title %}Panel de negocio — Joyas Ocultas{% endblock %}
+
+{% block content %}
+<section class="jo-container jo-pn-inicio">
+    {% if locales %}
+    <span class="jo-eyebrow"><i class="ti ti-building-store" aria-hidden="true"></i> Panel de negocio</span>
+    <h1 class="jo-pn-titulo jo-pn-titulo--grande">{% if user.is_staff %}Todos los paneles{% else %}Tus negocios{% endif %}</h1>
+    <div class="jo-pn-locales">
+        {% for l in locales %}
+        {% imagen_gema l.gema_principal as img_gema %}
+        <a href="{% url 'dashboard:local' l.slug %}" class="jo-pn-local" style="--gema: {{ l.gema_principal.color_hex }};">
+            <span class="jo-pn-gema" aria-hidden="true">{% if img_gema %}<img src="{% static img_gema %}" alt="">{% else %}<i class="ti ti-diamond"></i>{% endif %}</span>
+            <span><strong>{{ l.nombre }}</strong><small>Joya {{ l.gema_principal.nombre }}{% if not l.activo %} · inactivo{% endif %}</small></span>
+            <i class="ti ti-arrow-right" aria-hidden="true"></i>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="jo-pn-tarjeta jo-pn-vacio jo-pn-vacio--grande">
+        <img src="{% static 'img/neg_llamando.webp' %}" alt="" loading="lazy" decoding="async">
+        <div>
+            <strong>Tu cuenta aún no está ligada a un negocio</strong>
+            <p>Si tienes un restaurante o cafetería y quieres aparecer en Joyas Ocultas, postúlate y te activamos el panel con las estadísticas de tus visitas.</p>
+            <a href="{% url 'para_negocios' %}#postular" class="jo-pn-boton jo-pn-boton--rubi">Quiero sumar mi negocio <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+        </div>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

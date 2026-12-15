@@ -1,0 +1,23 @@
+{% comment %}
+Botón "Quiero ir". Uso: {% include 'usuarios/_boton_quiero_ir.html' with local=local guardado=True estilo='tarjeta' %}
+estilo: 'tarjeta' (círculo sobre la foto), 'ficha' (botón con texto) o 'mini' (lista del pasaporte).
+Funciona sin JavaScript (el formulario recarga la página); static/js/quiero_ir.js lo cambia sin recargar.
+{% endcomment %}
+{% if user.is_authenticated %}
+<form method="post" action="{% url 'usuarios:quiero_ir' local.slug %}" class="jo-qi-form jo-qi-form--{{ estilo }}" data-quiero-ir>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button type="submit" class="jo-qi-boton jo-qi-boton--{{ estilo }}{% if estilo == 'ficha' %} jo-fi-accion{% endif %}"
+            aria-pressed="{{ guardado|yesno:'true,false' }}" data-nombre="{{ local.nombre }}"
+            aria-label="{% if guardado %}Quitar {{ local.nombre }} de Quiero ir{% else %}Guardar {{ local.nombre }} en Quiero ir{% endif %}"
+            title="{% if guardado %}Quitar de Quiero ir{% else %}Guardar en Quiero ir{% endif %}">
+        <i class="ti ti-bookmark" aria-hidden="true"></i>{% if estilo == 'ficha' %}<span class="jo-qi-texto-boton">{% if guardado %}En tu lista{% else %}Quiero ir{% endif %}</span>{% endif %}
+    </button>
+</form>
+{% else %}
+<a href="{% url 'usuarios:login' %}?next={{ request.get_full_path|urlencode }}"
+   class="jo-qi-boton jo-qi-boton--{{ estilo }}{% if estilo == 'ficha' %} jo-fi-accion{% endif %}"
+   aria-label="Inicia sesión para guardar {{ local.nombre }} en Quiero ir" title="Inicia sesión para guardarla en Quiero ir">
+    <i class="ti ti-bookmark" aria-hidden="true"></i>{% if estilo == 'ficha' %}<span class="jo-qi-texto-boton">Quiero ir</span>{% endif %}
+</a>
+{% endif %}

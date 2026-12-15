@@ -1,0 +1,8 @@
+{# Sellos de la ronda actual. Uso: {% include 'fidelidad/_sellos.html' with fidelidad=fidelidad nuevo=0 %} (nuevo = n° del sello recién ganado) #}
+<ol class="jo-fi-sellos" aria-label="Sellos de tu tarjeta">
+    {% for s in fidelidad.sellos %}
+    <li class="{% if s.lleno %}jo-fi-sello--lleno{% endif %}{% if s.premio %} jo-fi-sello--premio{% endif %}{% if nuevo and s.n == nuevo %} jo-vi-sello-nuevo{% endif %}"{% if s.premio %} title="{{ s.n }} visitas: {{ s.premio.recompensa }}"{% endif %}>
+        {% if s.lleno %}<i class="ti ti-diamond" aria-hidden="true"></i>{% elif s.premio %}<i class="ti ti-gift" aria-hidden="true"></i>{% else %}{{ s.n }}{% endif %}
+    </li>
+    {% endfor %}
+</ol>

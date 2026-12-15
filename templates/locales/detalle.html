@@ -1,0 +1,384 @@
+{% extends 'base.html' %}
+{% load static gemas l10n %}
+
+{% block title %}{{ local.nombre }} — Joyas Ocultas{% endblock %}
+
+{% block content %}
+{% imagen_gema local.gema_principal as img_gema %}
+
+<article class="jo-fi" style="--gema: {{ local.gema_principal.color_hex }};">
+
+    {# ---------- Portada ---------- #}
+    <header class="jo-fi-portada">
+        <div class="jo-fi-portada-foto">
+            {% include 'locales/_foto_local.html' with local=local foto=foto_principal %}
+        </div>
+        <div class="jo-fi-portada-barra">
+            <a href="{% url 'locales:explorar' %}" class="jo-fi-boton-vidrio"><i class="ti ti-arrow-left" aria-hidden="true"></i> Explorar</a>
+            <button type="button" class="jo-fi-boton-vidrio" id="fichaCompartir" data-titulo="{{ local.nombre }}" data-texto="{{ local.descripcion_corta }}">
+                <i class="ti ti-share" aria-hidden="true"></i> <span>Compartir</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="jo-container jo-fi-cuerpo">
+
+        {# ---------- Presentación ---------- #}
+        <section class="jo-fi-intro{% if local.es_socio_fundador %} jo-fi-intro--pionero{% endif %}">
+            {% if local.es_socio_fundador %}
+            <div class="jo-fi-medalla" title="Pionero del mapa: de los primeros negocios en unirse a Joyas Ocultas">
+                <div class="jo-fi-medalla-roseta">
+                    <i class="ti ti-flag-3" aria-hidden="true"></i>
+                    <span>Pionero<br>del mapa</span>
+                </div>
+                <span class="jo-fi-medalla-cinta" aria-hidden="true"></span>
+            </div>
+            {% endif %}
+            <div class="jo-fi-insignias">
+                <span class="jo-fi-insignia jo-fi-insignia--gema"><i class="ti ti-diamond" aria-hidden="true"></i> Joya {{ local.gema_principal.nombre }}</span>
+                {% if local.es_socio_fundador %}<span class="jo-fi-insignia jo-fi-insignia--pionero"><i class="ti ti-flag-3" aria-hidden="true"></i> Pionero del mapa</span>{% endif %}
+                {% if local.es_camaleonico %}<span class="jo-fi-insignia jo-fi-insignia--camaleon"><i class="ti ti-sun-moon" aria-hidden="true"></i> De día y de noche</span>{% endif %}
+            </div>
+            <h1 class="jo-fi-nombre">{{ local.nombre }}</h1>
+            <p class="jo-fi-lema">{{ local.descripcion_corta }}</p>
+
+            <div class="jo-fi-datos">
+                <span class="jo-fi-horario{% if abierto_ahora %} jo-fi-horario--abierto{% endif %}">
+                    <i aria-hidden="true"></i>
+                    {% if abierto_ahora %}Abierto ahora · cierra {{ local.horario_cierre|time:"g:i a" }}{% else %}Cerrado · abre {{ local.horario_apertura|time:"g:i a" }}{% endif %}
+                </span>
+                {% if promedio %}
+                <a href="#resenas" class="jo-fi-estrellas"><span class="jo-estrella jo-estrella--on" aria-hidden="true">★</span> {{ promedio|floatformat:1 }} <small>({{ resenas|length }} reseña{{ resenas|length|pluralize }})</small></a>
+                {% else %}
+                <span class="jo-fi-sin-resenas"><i class="ti ti-star" aria-hidden="true"></i> Aún sin reseñas</span>
+                {% endif %}
+                <span class="jo-ex-precio" role="img" aria-label="Precio: {{ local.rango_precio }}">{% for i in '123' %}<b{% if forloop.counter > local.rango_precio|length %} class="jo-ex-precio-off"{% endif %}>$</b>{% endfor %}</span>
+            </div>
+
+            {% if moods %}
+            <div class="jo-fi-moods">
+                {% for mood in moods %}
+                <a href="{% url 'locales:explorar' %}?mood={{ mood.slug }}" class="jo-fi-mood" title="Ver más joyas para «{{ mood.nombre }}»">
+                    <i class="ti ti-{{ mood.icono|default:'sparkles' }}" aria-hidden="true"></i> {{ mood.nombre }}
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if servicios %}
+            <div class="jo-fi-servicios">
+                <span class="jo-fi-servicios-titulo" id="fichaServicios">Servicios <small>· toca un ícono</small></span>
+                <ul class="jo-fi-servicios-lista" aria-labelledby="fichaServicios">
+                    {% for s in servicios %}
+                    <li class="jo-fi-servicio">
+                        <button type="button" class="jo-fi-servicio-btn" data-servicio aria-expanded="false" aria-controls="servicioInfo{{ s.pk }}">
+                            <i class="ti ti-{{ s.icono }}" aria-hidden="true"></i><span class="jo-sr-only">{{ s.nombre }}</span>
+                        </button>
+                        <span class="jo-fi-servicio-globo" id="servicioInfo{{ s.pk }}" role="tooltip">
+                            <strong>{{ s.nombre }}</strong>
+                            {% if s.descripcion %}<span>{{ s.descripcion }}</span>{% endif %}
+                            <a href="{% url 'locales:explorar' %}?servicio={{ s.slug }}">Ver más joyas con esto <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+                        </span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <div class="jo-fi-acciones">
+                <a href="{{ como_llegar.google }}" target="_blank" rel="noopener" class="jo-fi-accion jo-fi-accion--principal">
+                    <i class="ti ti-route" aria-hidden="true"></i> Cómo llegar
+                </a>
+                {% if telefono_tel %}
+                <a href="tel:{{ telefono_tel }}" class="jo-fi-accion"><i class="ti ti-phone" aria-hidden="true"></i> Llamar</a>
+                {% endif %}
+                <a href="#fichaUbicacion" class="jo-fi-accion"><i class="ti ti-map-2" aria-hidden="true"></i> Ver mapa</a>
+                {% include 'usuarios/_boton_quiero_ir.html' with local=local guardado=en_quiero_ir estilo='ficha' %}
+            </div>
+        </section>
+
+        <div class="jo-fi-layout">
+
+            {# ---------- Columna lateral: gema, QR y fidelidad (en móvil va primero) ---------- #}
+            <aside class="jo-fi-lateral">
+                <div class="jo-fi-tarjeta jo-fi-gemacard{% if ha_visitado %} jo-fi-gemacard--ganada{% endif %}">
+                    <div class="jo-fi-gemacard-arte" aria-hidden="true">
+                        {% if img_gema %}<img src="{% static img_gema %}" alt="" decoding="async">{% else %}<i class="ti ti-diamond"></i>{% endif %}
+                        {% if ha_visitado %}<span class="jo-fi-gemacard-check"><i class="ti ti-check"></i></span>{% endif %}
+                    </div>
+                    {% if ha_visitado %}
+                        <strong class="jo-fi-gemacard-titulo">¡Ya ganaste tu gema aquí!</strong>
+                        <p>Has venido {{ mis_visitas }} {{ mis_visitas|pluralize:"vez,veces" }}. Cada visita suma a tu tarjeta de fidelidad.</p>
+                    {% else %}
+                        <strong class="jo-fi-gemacard-titulo">Gana la gema {{ local.gema_principal.nombre }}</strong>
+                        {% if tengo_esta_gema %}
+                        <p>Ya tienes una gema {{ local.gema_principal.nombre }} de otra joya; esta visita también suma a tu pasaporte.</p>
+                        {% endif %}
+                    {% endif %}
+
+                    {% if local.qr %}
+                        {% if modo_demo %}
+                            <img src="{% url 'visitas:qr_imagen' local.qr.codigo_unico %}" alt="QR de {{ local.nombre }}" class="jo-fi-qr">
+                            <p class="jo-fi-qr-nota">Escanéalo al llegar para registrar tu visita y desbloquear la gema {{ local.gema_principal.nombre }}.</p>
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'visitas:escanear' local.qr.codigo_unico %}" class="jo-fi-boton jo-fi-boton--rubi">¿Ya estás aquí? Simular escaneo <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+                            {% endif %}
+                        {% else %}
+                            <p class="jo-fi-qr-nota"><i class="ti ti-qrcode" aria-hidden="true"></i> Escanea el QR que encuentras en el local para registrar tu visita y desbloquear la gema {{ local.gema_principal.nombre }}.</p>
+                        {% endif %}
+                        {% if not user.is_authenticated %}
+                            <a href="{% url 'usuarios:login' %}?next={% url 'locales:detalle' local.slug %}" class="jo-fi-boton jo-fi-boton--rubi">Inicia sesión para registrar tu visita</a>
+                        {% endif %}
+                    {% else %}
+                        <p class="jo-fi-qr-nota">Este local aún no tiene su QR.</p>
+                    {% endif %}
+                </div>
+
+                {% if tarjeta_fidelidad and tarjeta_fidelidad.activa or fidelidad %}
+                {% with niveles=tarjeta_fidelidad.niveles %}
+                <div class="jo-fi-tarjeta jo-fi-fidelidad">
+                    <div class="jo-fi-fidelidad-cabeza">
+                        <span class="jo-fi-fidelidad-icono" aria-hidden="true"><i class="ti ti-gift"></i></span>
+                        <div>
+                            <strong>Tarjeta de fidelidad</strong>
+                            <p>{% if niveles|length == 1 %}{{ tarjeta_fidelidad.recompensa_descripcion }} al juntar {{ tarjeta_fidelidad.visitas_requeridas }} visitas{% else %}{{ niveles|length }} premios en {{ tarjeta_fidelidad.visitas_requeridas }} visitas{% endif %}{% if tarjeta_fidelidad.rondas_totales == 1 %} · válida una vez{% elif tarjeta_fidelidad.rondas_totales %} · hasta {{ tarjeta_fidelidad.rondas_totales }} veces{% endif %}</p>
+                        </div>
+                    </div>
+                    {% if not user.is_authenticated %}
+                        {% if tarjeta_fidelidad.bienvenida_descripcion %}<p class="jo-fi-bienvenida"><i class="ti ti-confetti" aria-hidden="true"></i> En tu primera visita: <strong>{{ tarjeta_fidelidad.bienvenida_descripcion }}</strong></p>{% endif %}
+                    {% elif fidelidad.completada %}
+                        <p class="jo-fi-fidelidad-fin"><i class="ti ti-trophy" aria-hidden="true"></i> ¡Completaste esta tarjeta! Gracias por ser cliente frecuente.</p>
+                        {% include 'fidelidad/_niveles.html' with fidelidad=fidelidad tarjeta=tarjeta_fidelidad %}
+                    {% else %}
+                        {% include 'fidelidad/_sellos.html' with fidelidad=fidelidad %}
+                        <p class="jo-fi-fidelidad-cuenta">{{ progreso_fidelidad.visitas_acumuladas }} / {{ tarjeta_fidelidad.visitas_requeridas }} visitas{% if fidelidad.rondas and fidelidad.rondas > 1 or not fidelidad.rondas and fidelidad.ronda > 1 %} · ronda {{ fidelidad.ronda }}{% if fidelidad.rondas %} de {{ fidelidad.rondas }}{% endif %}{% endif %}</p>
+                        {% if niveles|length > 1 or fidelidad.pendientes %}
+                        {% include 'fidelidad/_niveles.html' with fidelidad=fidelidad tarjeta=tarjeta_fidelidad %}
+                        {% elif tarjeta_fidelidad.bienvenida_descripcion and not progreso_fidelidad.pk %}
+                        <p class="jo-fi-bienvenida"><i class="ti ti-confetti" aria-hidden="true"></i> En tu primera visita: <strong>{{ tarjeta_fidelidad.bienvenida_descripcion }}</strong></p>
+                        {% endif %}
+                    {% endif %}
+                    {% if fidelidad.pendientes %}
+                    <div class="jo-fi-canjes">
+                        {% for p in fidelidad.pendientes %}
+                        <form method="post" action="{% url 'fidelidad:canjear' tarjeta_fidelidad.id %}" onsubmit="return confirm('¿Canjear «{{ p.recompensa|escapejs }}»? Hazlo frente a quien te atiende.');">
+                            {% csrf_token %}
+                            <input type="hidden" name="clave" value="{{ p.clave }}">
+                            <button type="submit" class="jo-fi-boton jo-fi-boton--rubi"><i class="ti ti-gift" aria-hidden="true"></i> Canjear: {{ p.recompensa }}</button>
+                        </form>
+                        {% endfor %}
+                        {% if fidelidad.llena %}<p class="jo-fi-canjes-nota">Tu tarjeta está llena: recoge tus premios para {% if fidelidad.ultima_ronda %}cerrarla{% else %}empezar otra ronda{% endif %}.</p>{% endif %}
+                    </div>
+                    {% endif %}
+                    {% if not user.is_authenticated %}
+                        <a href="{% url 'usuarios:login' %}?next={% url 'locales:detalle' local.slug %}" class="jo-fi-boton">Inicia sesión para ver tu progreso</a>
+                    {% elif not tarjeta_fidelidad.activa %}
+                        <p class="jo-fi-canjes-nota">El local pausó su tarjeta: tus premios ya ganados siguen valiendo.</p>
+                    {% endif %}
+                </div>
+                {% endwith %}
+                {% endif %}
+
+                {% if puede_gestionar %}
+                <a href="{% url 'dashboard:local' local.slug %}" class="jo-fi-boton jo-fi-boton--panel">
+                    <i class="ti ti-chart-bar" aria-hidden="true"></i> {% if user.is_staff %}Ver panel de negocio{% else %}Ir al panel de mi negocio{% endif %}
+                </a>
+                {% endif %}
+            </aside>
+
+            {# ---------- Columna principal ---------- #}
+            <div class="jo-fi-principal">
+                <section class="jo-fi-historia" aria-labelledby="fichaHistoria">
+                    <div class="jo-fi-historia-cabeza">
+                        <div>
+                            <span class="jo-eyebrow"><i class="ti ti-book-2" aria-hidden="true"></i> La historia</span>
+                            <h2 id="fichaHistoria" class="jo-fi-titulo">Así nació {{ local.nombre }}</h2>
+                        </div>
+                        <figure class="jo-fi-historia-arte" aria-hidden="true">
+                            <span class="jo-fi-historia-globo">¡Lo anoté en mi libreta!</span>
+                            <img src="{% static 'img/perfil_libreta.webp' %}" alt="" width="383" height="640" loading="lazy" decoding="async">
+                        </figure>
+                    </div>
+                    <blockquote class="jo-fi-cita">{{ local.historia|linebreaks }}</blockquote>
+                    <p class="jo-fi-firma"><i class="ti ti-heart" aria-hidden="true"></i> Contada por la gente de {{ local.nombre }}</p>
+                    {% if local.es_socio_fundador %}
+                    <div class="jo-fi-historia-pionero">
+                        <span aria-hidden="true"><i class="ti ti-flag-3"></i></span>
+                        <p><strong>Pionero del mapa.</strong> Fue de los primeros negocios en abrirle la puerta a Joyas Ocultas, cuando el mapa apenas comenzaba.</p>
+                    </div>
+                    {% endif %}
+                </section>
+
+                {% if menu or local.menu_url %}
+                <section class="jo-fi-bloque" id="menu" aria-labelledby="fichaMenu">
+                    <div class="jo-fi-menu-cabeza">
+                        <h2 id="fichaMenu" class="jo-fi-titulo">Menú</h2>
+                        {% if menu_actualizado %}<span class="jo-fi-menu-fecha"><i class="ti ti-refresh" aria-hidden="true"></i> Actualizado el {{ menu_actualizado|date:"j \d\e F Y" }}</span>{% endif %}
+                    </div>
+
+                    {% if menu_imagenes %}
+                    <div class="jo-fi-menu-hojas">
+                        {% for hoja in menu_imagenes %}
+                        <a href="{{ hoja.archivo.url }}" target="_blank" rel="noopener" class="jo-fi-menu-hoja"
+                           data-menu-visor="{{ forloop.counter0 }}" data-titulo="{{ hoja.titulo }}">
+                            <img src="{{ hoja.archivo.url }}" alt="Menú de {{ local.nombre }}{% if hoja.titulo %}: {{ hoja.titulo }}{% else %}, hoja {{ forloop.counter }}{% endif %}" loading="lazy" decoding="async">
+                            <span class="jo-fi-menu-hoja-pie">
+                                <span>{% if hoja.titulo %}{{ hoja.titulo }}{% else %}Hoja {{ forloop.counter }}{% endif %}</span>
+                                <i class="ti ti-zoom-in" aria-hidden="true"></i>
+                            </span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="jo-fi-menu-acciones">
+                        {% for hoja in menu %}{% if hoja.es_pdf %}
+                        <a href="{{ hoja.archivo.url }}" target="_blank" rel="noopener" class="jo-fi-menu-enlace">
+                            <i class="ti ti-file-type-pdf" aria-hidden="true"></i>
+                            <span>{{ hoja.titulo|default:"Ver menú en PDF" }}</span>
+                            <i class="ti ti-external-link" aria-hidden="true"></i>
+                        </a>
+                        {% endif %}{% endfor %}
+                        {% if local.menu_url %}
+                        <a href="{{ local.menu_url }}" target="_blank" rel="noopener nofollow" class="jo-fi-menu-enlace">
+                            <i class="ti ti-world" aria-hidden="true"></i>
+                            <span>Ver su menú en línea</span>
+                            <i class="ti ti-external-link" aria-hidden="true"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                    <p class="jo-fi-menu-nota">Los precios los define el local y pueden cambiar; confírmalos al pedir.</p>
+                </section>
+
+                {% if menu_imagenes %}
+                <dialog class="jo-menu-visor" id="menuVisor" aria-label="Menú de {{ local.nombre }}">
+                    <div class="jo-menu-visor-barra">
+                        <span class="jo-menu-visor-titulo" id="menuVisorTitulo"></span>
+                        <a class="jo-menu-visor-btn" id="menuVisorOriginal" href="#" target="_blank" rel="noopener" title="Abrir en otra pestaña"><i class="ti ti-external-link" aria-hidden="true"></i><span class="jo-sr-only">Abrir en otra pestaña</span></a>
+                        <button type="button" class="jo-menu-visor-btn" data-menu-cerrar title="Cerrar"><i class="ti ti-x" aria-hidden="true"></i><span class="jo-sr-only">Cerrar</span></button>
+                    </div>
+                    <div class="jo-menu-visor-lienzo" id="menuVisorLienzo">
+                        <img id="menuVisorImagen" alt="">
+                    </div>
+                    {% if menu_imagenes|length > 1 %}
+                    <button type="button" class="jo-menu-visor-flecha jo-menu-visor-flecha--ant" data-menu-paso="-1" title="Anterior"><i class="ti ti-chevron-left" aria-hidden="true"></i><span class="jo-sr-only">Anterior</span></button>
+                    <button type="button" class="jo-menu-visor-flecha jo-menu-visor-flecha--sig" data-menu-paso="1" title="Siguiente"><i class="ti ti-chevron-right" aria-hidden="true"></i><span class="jo-sr-only">Siguiente</span></button>
+                    {% endif %}
+                    <p class="jo-menu-visor-ayuda"><i class="ti ti-hand-finger" aria-hidden="true"></i> Toca la imagen para acercar o alejar</p>
+                </dialog>
+                {% endif %}
+                {% endif %}
+
+                {% if galeria %}
+                <section class="jo-fi-bloque" aria-labelledby="fichaGaleria">
+                    <h2 id="fichaGaleria" class="jo-fi-titulo">Galería</h2>
+                    <div class="jo-fi-galeria">
+                        {% for foto in galeria %}
+                        <a href="{{ foto.imagen.url }}" target="_blank" rel="noopener" class="jo-fi-galeria-item">
+                            <img src="{{ foto.imagen.url }}" alt="{{ local.nombre }}, foto {{ forloop.counter|add:1 }}" loading="lazy" decoding="async">
+                        </a>
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endif %}
+
+                <section class="jo-fi-bloque" id="fichaUbicacion" aria-labelledby="fichaComoLlegar">
+                    <h2 id="fichaComoLlegar" class="jo-fi-titulo">Cómo llegar</h2>
+                    {% if local.latitud is not None and local.longitud is not None %}
+                    <div class="jo-fi-mapa" id="fichaMapa" role="region" aria-label="Mapa de {{ local.nombre }}"
+                         data-lat="{{ local.latitud|unlocalize }}" data-lng="{{ local.longitud|unlocalize }}" data-nombre="{{ local.nombre }}">
+                        <div class="jo-ex-mapa-cargando"><i class="ti ti-map-2" aria-hidden="true"></i> Cargando mapa…</div>
+                    </div>
+                    {% endif %}
+                    <ul class="jo-fi-info">
+                        <li><i class="ti ti-map-pin" aria-hidden="true"></i><div><strong>Dirección</strong><span>{{ local.direccion }}</span></div></li>
+                        <li><i class="ti ti-clock" aria-hidden="true"></i><div><strong>Horario</strong><span>{{ local.dias_operacion }} · {{ local.horario_apertura|time:"g:i a" }} a {{ local.horario_cierre|time:"g:i a" }}</span></div></li>
+                        {% if local.telefono %}
+                        <li><i class="ti ti-phone" aria-hidden="true"></i><div><strong>Teléfono</strong><a href="tel:{{ telefono_tel }}">{{ local.telefono }}</a></div></li>
+                        {% endif %}
+                    </ul>
+                    <div class="jo-fi-rutas">
+                        <a href="{{ como_llegar.google }}" target="_blank" rel="noopener" class="jo-fi-boton"><i class="ti ti-brand-google-maps" aria-hidden="true"></i> Abrir en Google Maps</a>
+                        {% if como_llegar.waze %}
+                        <a href="{{ como_llegar.waze }}" target="_blank" rel="noopener" class="jo-fi-boton"><i class="ti ti-brand-waze" aria-hidden="true"></i> Abrir en Waze</a>
+                        {% endif %}
+                    </div>
+                </section>
+
+                <section class="jo-fi-bloque" id="resenas" aria-labelledby="fichaResenas">
+                    <span class="jo-eyebrow"><i class="ti ti-shield-check" aria-hidden="true"></i> Verificado por visitas reales</span>
+                    <h2 id="fichaResenas" class="jo-fi-titulo">Reseñas</h2>
+
+                    {% if resenas %}
+                    <div class="jo-fi-resumen">
+                        <div class="jo-fi-resumen-nota">
+                            <strong>{{ promedio|floatformat:1 }}</strong>
+                            <span class="jo-fi-estrellitas" aria-hidden="true">{% for i in '12345' %}<span class="jo-estrella{% if forloop.counter <= estrellas_promedio %} jo-estrella--on{% endif %}" aria-hidden="true">★</span>{% endfor %}</span>
+                            <small>{{ resenas|length }} reseña{{ resenas|length|pluralize }}</small>
+                        </div>
+                        <ul class="jo-fi-barras" aria-label="Reseñas por calificación">
+                            {% for d in distribucion %}
+                            <li><span>{{ d.estrellas }} <span class="jo-estrella jo-estrella--on" aria-hidden="true">★</span></span><div class="jo-fi-barra"><i style="width: {{ d.porcentaje }}%;"></i></div><small>{{ d.cuantas }}</small></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    {% if user.is_authenticated %}
+                        {% if ha_visitado %}
+                        <a href="{% url 'visitas:resena' local.slug %}" class="jo-fi-boton jo-fi-boton--rubi jo-fi-resenar">
+                            <i class="ti ti-{% if mi_resena %}edit{% else %}pencil-plus{% endif %}" aria-hidden="true"></i>
+                            {% if mi_resena %}Editar mi reseña{% else %}Escribir una reseña{% endif %}
+                        </a>
+                        {% else %}
+                        <p class="jo-fi-nota"><i class="ti ti-lock" aria-hidden="true"></i> Visita y escanea el QR de este local para poder reseñarlo.</p>
+                        {% endif %}
+                    {% else %}
+                        <p class="jo-fi-nota"><i class="ti ti-user" aria-hidden="true"></i> <a href="{% url 'usuarios:login' %}?next={% url 'locales:detalle' local.slug %}">Inicia sesión</a> para reseñar este lugar.</p>
+                    {% endif %}
+
+                    <div class="jo-fi-resenas">
+                        {% for r in resenas %}
+                        <article class="jo-fi-resena">
+                            <header>
+                                {% include 'usuarios/_avatar.html' with avatar=r.usuario.perfilusuario.avatar_info tam='sm' %}
+                                <div>
+                                    <strong>{{ r.usuario.perfilusuario.nombre_visible|default:r.usuario.username }}</strong>
+                                    <span class="jo-fi-resena-fecha">{{ r.fecha_creacion|date:"j M Y" }}{% if r.fecha_edicion|date:"YmdHi" != r.fecha_creacion|date:"YmdHi" %} · editada{% endif %}</span>
+                                </div>
+                                <span class="jo-fi-estrellitas" role="img" aria-label="{{ r.calificacion }} de 5 estrellas">{% for i in '12345' %}<span class="jo-estrella{% if forloop.counter <= r.calificacion %} jo-estrella--on{% endif %}" aria-hidden="true">★</span>{% endfor %}</span>
+                            </header>
+                            {% if r.comentario %}<p>{{ r.comentario }}</p>{% endif %}
+                            <span class="jo-fi-verificada"><i class="ti ti-rosette-discount-check" aria-hidden="true"></i> Visita verificada con QR</span>
+                        </article>
+                        {% empty %}
+                        <div class="jo-fi-sin">
+                            <img src="{% static 'img/perfil_pensando.webp' %}" alt="" loading="lazy" decoding="async">
+                            <p><strong>Aún no hay reseñas.</strong> Sé el primer explorador en contar cómo te fue.</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        {% if parecidos %}
+        <section class="jo-fi-parecidos" aria-labelledby="fichaParecidos">
+            <span class="jo-eyebrow"><i class="ti ti-sparkles" aria-hidden="true"></i> Sigue explorando</span>
+            <h2 id="fichaParecidos" class="jo-fi-titulo">Te podría gustar</h2>
+            <div class="jo-ex-grid">
+                {% for r in parecidos %}{% include 'locales/_tarjeta_local.html' with r=r nivel='h3' %}{% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </div>
+</article>
+
+{% include 'partials/_footer.html' %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/leaflet_carga.js' %}"></script>
+<script src="{% static 'js/ficha.js' %}"></script>
+{% endblock %}

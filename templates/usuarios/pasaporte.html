@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Mi pasaporte — Joyas Ocultas{% endblock %}
+{% block content %}
+<section class="jo-pp">
+    <div class="jo-container jo-pp-layout">
+
+        {# Columna lateral en escritorio (fija al hacer scroll); en móvil sus piezas se reparten en el flujo. #}
+        <aside class="jo-pp-lateral">
+            <div class="jo-pp-carnet">
+                <div class="jo-pp-carnet-top">
+                    <span class="jo-pp-carnet-eyebrow"><i class="ti ti-id-badge-2"></i> Pasaporte de explorador</span>
+                    <span class="jo-pp-folio">N.º {{ user.pk|stringformat:"05d" }}</span>
+                </div>
+                <h1 class="jo-pp-hola">Hola, {{ perfil_usuario.nombre_visible }}</h1>
+                <span class="jo-pp-rango"><i class="ti ti-award"></i> {{ rango.nombre }}</span>
+                {% if rango.siguiente %}
+                <p class="jo-pp-rango-sig">Te falta{{ rango.faltan|pluralize:"n" }} {{ rango.faltan }} gema{{ rango.faltan|pluralize }} para ser <strong>{{ rango.siguiente }}</strong></p>
+                {% else %}
+                <p class="jo-pp-rango-sig">Alcanzaste el rango más alto. ¡Leyenda!</p>
+                {% endif %}
+                <div class="jo-pp-cifras">
+                    <div class="jo-pp-cifra"><strong>{{ gemas|length }}</strong><span>gema{{ gemas|length|pluralize }}</span></div>
+                    <div class="jo-pp-cifra"><strong>{{ catalogo.desbloqueados }}<small>/{{ catalogo.total }}</small></strong><span>logros</span></div>
+                    <div class="jo-pp-cifra"><strong>{{ visitas_total }}</strong><span>visita{{ visitas_total|pluralize }}</span></div>
+                </div>
+                {# El explorador de la ficha es el del avatar del perfil; con avatar de gema, el de siempre. #}
+                {% with cuerpo=perfil_usuario.avatar_info.cuerpo %}
+                <img class="jo-pp-carnet-mascota" src="{% static cuerpo.imagen|default:'img/pasaporte_orgulloso.webp' %}" alt="" width="{{ cuerpo.ancho|default:332 }}" height="{{ cuerpo.alto|default:560 }}" decoding="async">
+                {% endwith %}
+            </div>
+
+            <div class="jo-pp-invitar">
+                <img class="jo-pp-invitar-mascota" src="{% static 'img/pasaporte_megafono.webp' %}" alt="" width="580" height="545" loading="lazy" decoding="async">
+                <div class="jo-pp-invitar-texto">
+                    <h2>Invita a un amigo</h2>
+                    <p>Cuando complete su primera visita, ganas el logro <strong>Guía de joyas</strong>.</p>
+                    <div class="jo-pp-enlace">
+                        <input type="text" id="enlaceInvitacion" value="{{ enlace_invitacion }}" readonly aria-label="Tu enlace de invitación">
+                        <button type="button" class="jo-pp-compartir" id="compartirInvitacion" data-texto="¡Únete a Joyas Ocultas y descubre lugares con alma conmigo!">
+                            <i class="ti ti-share"></i> <span>Compartir</span>
+                        </button>
+                    </div>
+                    {% if invitados_total %}<small>{{ invitados_activos }} de {{ invitados_total }} invitado{{ invitados_total|pluralize }} ya visitó{{ invitados_activos|pluralize:",ron" }} una joya.</small>{% endif %}
+                </div>
+            </div>
+        </aside>
+
+        <div class="jo-pp-principal">
+
+            {# Colección de gemas #}
+            <section class="jo-pp-bloque jo-reveal" aria-labelledby="ppColeccion">
+                <header class="jo-pp-cabeza">
+                    <h2 id="ppColeccion">Tu colección de gemas</h2>
+                    <span class="jo-pp-cabeza-dato">{{ coleccion.obtenidas }} de {{ coleccion.espacios|length }} tipos</span>
+                </header>
+                {% if gemas %}
+                <div class="jo-pp-gemas">
+                    {% for e in coleccion.espacios %}
+                    <div class="jo-pp-gema{% if not e.obtenida %} jo-pp-gema-falta{% endif %}" style="--gema: {{ e.tipo.color_hex }};">
+                        <span class="jo-pp-gema-disco">
+                            {% if e.imagen %}<img src="{% static e.imagen %}" alt="" loading="lazy" decoding="async">{% else %}<i class="ti ti-diamond"></i>{% endif %}
+                            {% if e.gemas|length > 1 %}<span class="jo-pp-gema-num">×{{ e.gemas|length }}</span>{% endif %}
+                        </span>
+                        <strong>{{ e.tipo.nombre }}</strong>
+                    </div>
+                    {% endfor %}
+                </div>
+                <p class="jo-pp-nota">
+                    {% if coleccion.faltantes %}
+                    <i class="ti ti-sparkles"></i> Te falta{{ coleccion.faltantes|length|pluralize:"n" }} {% for n in coleccion.faltantes %}{% if not forloop.first %}{% if forloop.last %} y {% else %}, {% endif %}{% endif %}<strong>{{ n }}</strong>{% endfor %} para completar tu colección.
+                    {% else %}
+                    <i class="ti ti-crown"></i> ¡Tienes los {{ coleccion.espacios|length }} tipos de gema!
+                    {% endif %}
+                </p>
+                <div class="jo-pp-lugares">
+                    {% for g in gemas %}
+                    <a href="{% url 'locales:detalle' g.local.slug %}" class="jo-pp-lugar" style="--gema: {{ g.tipo_gema.color_hex }};">
+                        <span class="jo-pp-lugar-punto"></span>{{ g.local.nombre }}<small>{{ g.fecha_obtenida|date:"d M" }}</small>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="jo-pp-vacio">
+                    <img src="{% static 'img/pasaporte_encogido.webp' %}" alt="" width="422" height="560" loading="lazy" decoding="async">
+                    <div>
+                        <strong>Tu colección empieza aquí</strong>
+                        <p>Visita una joya, escanea su QR y gana tu primera gema.</p>
+                        <a href="{% url 'locales:explorar' %}" class="jo-btn-primary">Explorar joyas <i class="ti ti-arrow-right"></i></a>
+                    </div>
+                </div>
+                {% endif %}
+            </section>
+
+            {# Quiero ir #}
+            <section class="jo-pp-bloque jo-reveal" id="quiero-ir" aria-labelledby="ppQuieroIr">
+                <header class="jo-pp-cabeza">
+                    <h2 id="ppQuieroIr"><i class="ti ti-bookmark jo-qi-titulo-icono" aria-hidden="true"></i> Quiero ir</h2>
+                    {% if quiero_ir %}<span class="jo-pp-cabeza-dato" data-qi-contador>{{ quiero_ir|length }} pendiente{{ quiero_ir|length|pluralize }}</span>{% endif %}
+                </header>
+                {% if quiero_ir %}
+                <ul class="jo-qi-lista">
+                    {% for q in quiero_ir %}
+                    <li class="jo-qi-item" style="--gema: {{ q.local.gema_principal.color_hex }};">
+                        <a href="{% url 'locales:detalle' q.local.slug %}" class="jo-qi-enlace">
+                            <span class="jo-qi-gema"><i class="ti ti-diamond" aria-hidden="true"></i></span>
+                            <span class="jo-qi-texto">
+                                <strong>{{ q.local.nombre }}</strong>
+                                <small>
+                                    <span class="jo-qi-horario{% if q.abierto_ahora %} jo-qi-horario--abierto{% endif %}">{% if q.abierto_ahora %}Abierto ahora{% else %}Abre {{ q.local.horario_apertura|time:"g:i a" }}{% endif %}</span>
+                                    · Gema {{ q.local.gema_principal.nombre }}
+                                </small>
+                            </span>
+                        </a>
+                        {% include 'usuarios/_boton_quiero_ir.html' with local=q.local guardado=True estilo='mini' %}
+                    </li>
+                    {% endfor %}
+                </ul>
+                <p class="jo-pp-nota"><i class="ti ti-qrcode"></i> Al escanear el QR de uno de estos lugares, se marca solo como cumplido.</p>
+                {% else %}
+                <div class="jo-pp-vacio">
+                    <img src="{% static 'img/pasaporte_lupa.webp' %}" alt="" width="416" height="560" loading="lazy" decoding="async">
+                    <div>
+                        <strong>Arma tu lista de pendientes</strong>
+                        <p>Toca <i class="ti ti-bookmark" aria-label="el marcador"></i> en cualquier joya para guardarla aquí y no olvidarla.</p>
+                        <a href="{% url 'locales:explorar' %}" class="jo-btn-primary">Explorar joyas <i class="ti ti-arrow-right"></i></a>
+                    </div>
+                </div>
+                {% endif %}
+                {% if quiero_ir_cumplidos %}
+                <h3 class="jo-qi-subtitulo"><i class="ti ti-circle-check" aria-hidden="true"></i> Ya fuiste <small>({{ quiero_ir_cumplidos_total }})</small></h3>
+                <div class="jo-pp-lugares">
+                    {% for q in quiero_ir_cumplidos %}
+                    <a href="{% url 'locales:detalle' q.local.slug %}" class="jo-pp-lugar jo-qi-cumplido" style="--gema: {{ q.local.gema_principal.color_hex }};">
+                        <i class="ti ti-check" aria-hidden="true"></i>{{ q.local.nombre }}<small>{{ q.fecha_cumplido|date:"d M" }}</small>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </section>
+
+            {# Próxima meta #}
+            {% if meta %}
+            <a href="{% url 'locales:explorar' %}" class="jo-pp-meta jo-reveal">
+                <img class="jo-pp-meta-mascota" src="{% static 'img/pasaporte_lupa.webp' %}" alt="" width="416" height="560" loading="lazy" decoding="async">
+                <div class="jo-pp-meta-texto">
+                    <span class="jo-pp-meta-eyebrow">Tu próxima meta</span>
+                    <strong>{{ meta.nombre }}</strong>
+                    <p>{{ meta.descripcion }}</p>
+                    <div class="jo-pp-barra" role="progressbar" aria-valuemin="0" aria-valuemax="{{ meta.meta }}" aria-valuenow="{{ meta.progreso }}" aria-label="Avance de {{ meta.nombre }}">
+                        <span style="width: {{ meta.porcentaje }}%;"></span>
+                    </div>
+                    <span class="jo-pp-meta-pie">{{ meta.progreso }} de {{ meta.meta }} <span class="jo-pp-meta-cta">Explorar joyas <i class="ti ti-arrow-right"></i></span></span>
+                </div>
+            </a>
+            {% endif %}
+
+            {# Logros #}
+            {% if catalogo.total %}
+            <section class="jo-pp-bloque jo-reveal" aria-labelledby="ppLogros">
+                <header class="jo-pp-cabeza jo-pp-cabeza-logros">
+                    <img class="jo-pp-cabeza-mascota" src="{% static 'img/pasaporte_medalla.webp' %}" alt="" width="337" height="560" loading="lazy" decoding="async">
+                    <div class="jo-pp-cabeza-titulo">
+                        <h2 id="ppLogros">Mis logros</h2>
+                        <p class="jo-logros-contador"><strong>{{ catalogo.desbloqueados }}</strong> de {{ catalogo.total }} desbloqueados</p>
+                        <div class="jo-pp-barra jo-pp-barra-ambar" role="progressbar" aria-valuemin="0" aria-valuemax="{{ catalogo.total }}" aria-valuenow="{{ catalogo.desbloqueados }}" aria-label="Logros desbloqueados">
+                            <span style="width: {% widthratio catalogo.desbloqueados catalogo.total 100 %}%;"></span>
+                        </div>
+                    </div>
+                </header>
+                <div class="jo-pp-filtros" role="group" aria-label="Filtrar logros">
+                    <button type="button" class="jo-pp-filtro" data-filtro="todos" aria-pressed="true">Todos</button>
+                    {% for familia in catalogo.familias %}
+                    <button type="button" class="jo-pp-filtro" data-filtro="{{ familia.clave }}" aria-pressed="false">{{ familia.titulo }}</button>
+                    {% endfor %}
+                </div>
+                <div class="jo-pp-logros">
+                    {% for familia in catalogo.familias %}{% for item in familia.items %}
+                    <button type="button" class="jo-pp-logro jo-logro-{{ item.estado }}" data-familia="{{ familia.clave }}"
+                            data-nombre="{{ item.nombre }}" data-descripcion="{{ item.descripcion }}" data-familia-titulo="{{ familia.titulo }}"
+                            data-estado="{{ item.estado }}"
+                            data-avance="{% if item.estado == 'progreso' %}Llevas {{ item.progreso }} de {{ item.meta }}{% elif item.fecha %}Desbloqueado el {{ item.fecha|date:'d \d\e F Y' }}{% elif item.estado == 'secreta' %}Sigue explorando para descubrirlo{% else %}Aún no lo desbloqueas{% endif %}"
+                            data-porcentaje="{{ item.porcentaje }}">
+                        {% include 'logros/_insignia.html' with item=item size=76 %}
+                        <span class="jo-pp-logro-nombre">{{ item.nombre }}</span>
+                        {% if item.nuevo %}<span class="jo-logro-nuevo">Nuevo</span>{% endif %}
+                    </button>
+                    {% endfor %}{% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            {# Tarjetas de fidelidad #}
+            {% if progresos %}
+            <section class="jo-pp-bloque jo-reveal" aria-labelledby="ppFidelidad">
+                <header class="jo-pp-cabeza">
+                    <h2 id="ppFidelidad">Tarjetas de fidelidad</h2>
+                    <img class="jo-pp-cabeza-mini" src="{% static 'img/pasaporte_cafe.webp' %}" alt="" width="331" height="560" loading="lazy" decoding="async">
+                </header>
+                <div class="jo-pp-tarjetas">
+                    {% for p in progresos %}
+                    <div class="jo-pp-tarjeta{% if p.recompensa_disponible %} jo-pp-tarjeta-lista{% endif %}">
+                        <div class="jo-pp-tarjeta-top">
+                            <strong>{{ p.tarjeta.local.nombre }}</strong>
+                            <span>{% if p.completada %}Completada{% else %}{{ p.visitas_acumuladas }} / {{ p.tarjeta.visitas_requeridas }} visitas{% endif %}</span>
+                        </div>
+                        <p class="jo-pp-tarjeta-premio"><i class="ti ti-{% if p.completada %}trophy{% else %}gift{% endif %}"></i> {% if p.completada %}¡Recogiste todos sus premios!{% elif p.info.siguiente %}{{ p.info.siguiente.recompensa }} <small>(a las {{ p.info.siguiente.visitas }})</small>{% else %}{{ p.tarjeta.recompensa_descripcion }}{% endif %}</p>
+                        {% if p.completada %}
+                        {% elif p.sellos %}
+                        <div class="jo-pp-sellos" aria-hidden="true">
+                            {% for s in p.sellos %}<span class="jo-pp-sello{% if s.lleno %} jo-pp-sello-on{% endif %}{% if s.premio %} jo-pp-sello-premio{% endif %}">{% if s.lleno %}<i class="ti ti-diamond"></i>{% elif s.premio %}<i class="ti ti-gift"></i>{% endif %}</span>{% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="jo-pp-barra"><span style="width: {{ p.porcentaje }}%;"></span></div>
+                        {% endif %}
+                        {% if p.info.pendientes %}<span class="jo-loyalty-ready"><i class="ti ti-gift"></i> {% if p.info.pendientes|length == 1 %}¡{{ p.info.pendientes.0.recompensa }} lista para canjear!{% else %}¡{{ p.info.pendientes|length }} premios para canjear!{% endif %}</span>{% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+{# Detalle de un logro: se llena desde la insignia tocada #}
+<dialog class="jo-pp-detalle" id="ppDetalle" aria-labelledby="ppDetalleNombre">
+    <div class="jo-pp-detalle-panel">
+        <span class="jo-sheet-asa" aria-hidden="true"></span>
+        <p class="jo-sheet-etiqueta" id="ppDetalleFamilia"></p>
+        <div class="jo-pp-detalle-insignia" id="ppDetalleInsignia"></div>
+        <h2 class="jo-sheet-titulo" id="ppDetalleNombre"></h2>
+        <p class="jo-sheet-desc" id="ppDetalleDescripcion"></p>
+        <div class="jo-pp-barra jo-pp-barra-ambar" id="ppDetalleBarra" hidden><span></span></div>
+        <p class="jo-pp-detalle-avance" id="ppDetalleAvance"></p>
+        <form method="dialog"><button class="jo-btn-primary jo-pp-detalle-cerrar">Entendido</button></form>
+    </div>
+</dialog>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/pasaporte.js' %}"></script>
+{% endblock %}

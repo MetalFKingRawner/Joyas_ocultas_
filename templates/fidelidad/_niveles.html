@@ -1,0 +1,20 @@
+{# Premios de la tarjeta con su estado. Uso: {% include 'fidelidad/_niveles.html' with fidelidad=fidelidad tarjeta=tarjeta %} #}
+<ul class="jo-fi-niveles">
+    {% if tarjeta.bienvenida_descripcion %}
+    {% for p in fidelidad.pendientes %}{% if p.es_bienvenida %}
+    <li class="jo-fi-nivel jo-fi-nivel--disponible">
+        <span class="jo-fi-nivel-icono" aria-hidden="true"><i class="ti ti-confetti"></i></span>
+        <span class="jo-fi-nivel-texto"><strong>{{ p.recompensa }}</strong><small>Bienvenida · ¡lista!</small></span>
+    </li>
+    {% endif %}{% endfor %}
+    {% endif %}
+    {% for n in fidelidad.niveles %}
+    <li class="jo-fi-nivel jo-fi-nivel--{{ n.estado }}">
+        <span class="jo-fi-nivel-icono" aria-hidden="true"><i class="ti ti-{% if n.estado == 'canjeado' %}check{% elif n.final %}trophy{% else %}gift{% endif %}"></i></span>
+        <span class="jo-fi-nivel-texto">
+            <strong>{{ n.recompensa }}</strong>
+            <small>{{ n.visitas }} visita{{ n.visitas|pluralize }} · {% if n.estado == 'canjeado' %}canjeada{% elif n.estado == 'disponible' %}¡lista!{% else %}te falta{{ n.faltan|pluralize:"n" }} {{ n.faltan }}{% endif %}</small>
+        </span>
+    </li>
+    {% endfor %}
+</ul>

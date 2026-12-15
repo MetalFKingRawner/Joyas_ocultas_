@@ -1,0 +1,9 @@
+{% load static gemas %}{# Foto del local o, si aún no tiene, un fondo con el color de su gema. Uso: {% include 'locales/_foto_local.html' with local=local foto=foto %} #}
+{% if foto %}
+<img src="{{ foto.imagen.url }}" alt="{{ local.nombre }}" loading="lazy" decoding="async">
+{% else %}
+{% imagen_gema local.gema_principal as img_gema %}
+<div class="jo-foto-gema" style="--gema: {{ local.gema_principal.color_hex }};" role="img" aria-label="{{ local.nombre }}, joya {{ local.gema_principal.nombre }}">
+    {% if img_gema %}<img src="{% static img_gema %}" alt="" loading="lazy" decoding="async">{% else %}<i class="ti ti-diamond"></i>{% endif %}
+</div>
+{% endif %}

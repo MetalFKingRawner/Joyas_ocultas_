@@ -1,0 +1,63 @@
+{% extends 'dashboard/_base_panel.html' %}
+{% load static %}
+{% block titulo_seccion %}Reseñas{% endblock %}
+
+{% block panel %}
+<div class="jo-pn-barra">
+    <div>
+        <h2 class="jo-pn-titulo">Reseñas verificadas</h2>
+        <p class="jo-pn-sub">Solo puede reseñar quien escaneó tu QR: cada opinión viene de una visita real.</p>
+    </div>
+</div>
+
+{% if total_resenas %}
+<div class="jo-pn-dos jo-pn-dos--resumen">
+    <div class="jo-pn-tarjeta jo-pn-promedio">
+        <strong>{{ promedio|floatformat:1 }}</strong>
+        <span class="jo-fi-estrellitas" aria-hidden="true">{% for i in '12345' %}<span class="jo-estrella{% if forloop.counter <= promedio|floatformat:0|add:0 %} jo-estrella--on{% endif %}">★</span>{% endfor %}</span>
+        <small>{{ total_resenas }} reseña{{ total_resenas|pluralize }} · {{ con_comentario }} con comentario</small>
+    </div>
+    <div class="jo-pn-tarjeta">
+        <p class="jo-pn-leyenda">Toca una fila para filtrar</p>
+        <ul class="jo-pn-distribucion">
+            {% for d in distribucion %}
+            <li>
+                <a href="?estrellas={{ d.estrellas }}" class="{% if filtro == d.estrellas %}jo-pn-distribucion--activa{% endif %}">
+                    <span>{{ d.estrellas }} <span class="jo-estrella jo-estrella--on" aria-hidden="true">★</span></span>
+                    <div class="jo-fi-barra"><i style="width: {{ d.porcentaje }}%;"></i></div>
+                    <small>{{ d.total }}</small>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+        {% if filtro %}<a href="?" class="jo-pn-enlace"><i class="ti ti-x" aria-hidden="true"></i> Quitar filtro</a>{% endif %}
+    </div>
+</div>
+
+<section class="jo-pn-tarjeta">
+    {% for r in resenas %}
+    <article class="jo-pn-resena">
+        <header>
+            {% include 'usuarios/_avatar.html' with avatar=r.usuario.perfilusuario.avatar_info tam='sm' %}
+            <div>
+                <strong>{{ r.usuario.perfilusuario.nombre_visible }}</strong>
+                <small>{{ r.fecha_creacion|date:"j M Y" }}{% if r.fecha_edicion|date:"YmdHi" != r.fecha_creacion|date:"YmdHi" %} · editada{% endif %}</small>
+            </div>
+            <span class="jo-fi-estrellitas" role="img" aria-label="{{ r.calificacion }} de 5 estrellas">{% for i in '12345' %}<span class="jo-estrella{% if forloop.counter <= r.calificacion %} jo-estrella--on{% endif %}" aria-hidden="true">★</span>{% endfor %}</span>
+        </header>
+        {% if r.comentario %}<p>{{ r.comentario }}</p>{% else %}<p class="jo-pn-nada">Solo dejó su calificación.</p>{% endif %}
+    </article>
+    {% empty %}
+    <p class="jo-pn-nada">No hay reseñas de {{ filtro }} estrella{{ filtro|pluralize }}.</p>
+    {% endfor %}
+</section>
+{% else %}
+<div class="jo-pn-tarjeta jo-pn-vacio">
+    <img src="{% static 'img/perfil_libreta.webp' %}" alt="" loading="lazy" decoding="async">
+    <div>
+        <strong>Aún no hay reseñas</strong>
+        <p>Después de escanear tu QR, la app invita a cada explorador a contar cómo le fue. Un "¿nos dejas tu reseña en Joyas Ocultas?" en caja ayuda mucho.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

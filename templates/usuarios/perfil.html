@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Mi perfil — Joyas Ocultas{% endblock %}
+{% block content %}
+
+<section class="jo-perfil">
+    <div class="jo-container">
+
+        {# ============ TARJETA DE EXPLORADOR ============ #}
+        <div class="jo-perfil-tarjeta">
+            <span class="jo-perfil-tarjeta-banda" aria-hidden="true"></span>
+            <div class="jo-perfil-identidad">
+                {% include 'usuarios/_avatar.html' with avatar=avatar tam='xl' aro=gema_favorita.color_hex %}
+                <div class="jo-perfil-nombres">
+                    <h1 class="jo-perfil-nombre">{{ perfil.nombre_visible }}</h1>
+                    <p class="jo-perfil-usuario">@{{ perfil.user.username }} · Explorando desde {{ perfil.fecha_registro|date:'F Y'|lower }}</p>
+                    <span class="jo-perfil-rango"><i class="ti ti-medal"></i> {{ rango.nombre }}</span>
+                </div>
+            </div>
+            <div class="jo-perfil-acciones">
+                <a href="{% url 'usuarios:pasaporte' %}" class="jo-btn-primary"><i class="ti ti-id-badge-2"></i> Ver mi pasaporte</a>
+                <a href="{% url 'usuarios:editar_perfil' %}" class="jo-btn-suave"><i class="ti ti-pencil"></i> Editar perfil</a>
+            </div>
+        </div>
+
+        {# ============ TUS NÚMEROS ============ #}
+        <ul class="jo-perfil-numeros">
+            {% for icono, valor, etiqueta in numeros %}
+            <li class="jo-perfil-numero">
+                <i class="ti {{ icono }}" aria-hidden="true"></i>
+                <strong>{{ valor }}</strong>
+                <span>{{ etiqueta }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+
+        <div class="jo-perfil-grid">
+
+            {# ============ TU MOOD ============ #}
+            <article class="jo-perfil-bloque jo-perfil-mood">
+                <h2 class="jo-perfil-titulo"><i class="ti ti-mood-heart"></i> Lo que te mueve</h2>
+                {% if moods %}
+                <p class="jo-perfil-mood-top">Tu mood es <strong>{{ moods.0.mood.nombre }}</strong></p>
+                <ul class="jo-perfil-barras">
+                    {% for m in moods %}
+                    <li>
+                        <span class="jo-perfil-barra-nombre">{% if m.mood.icono %}<i class="ti ti-{{ m.mood.icono }}"></i>{% endif %} {{ m.mood.nombre }}</span>
+                        <span class="jo-perfil-barra"><span style="width: {{ m.porcentaje }}%;"></span></span>
+                        <span class="jo-perfil-barra-n">{{ m.visitas }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% if mood_sorpresa %}
+                <div class="jo-perfil-burbuja">
+                    <img src="{% static 'img/perfil_pensando.webp' %}" alt="" loading="lazy" decoding="async">
+                    <p>Dijiste que te mueve <strong>{{ perfil.mood_favorito.nombre }}</strong>… pero tus visitas dicen <strong>{{ mood_sorpresa.nombre }}</strong>. ¡Te tenemos ubicado!</p>
+                </div>
+                {% endif %}
+                {% else %}
+                <div class="jo-perfil-vacio">
+                    <img src="{% static 'img/perfil_pensando.webp' %}" alt="" loading="lazy" decoding="async">
+                    <p>Aún no sabemos qué mood te mueve. Visita tu primera joya y lo descubrimos juntos.</p>
+                    <a href="{% url 'locales:explorar' %}" class="jo-btn-suave">Explorar joyas <i class="ti ti-arrow-right"></i></a>
+                </div>
+                {% endif %}
+            </article>
+
+            {# ============ TOP DE LUGARES ============ #}
+            <article class="jo-perfil-bloque jo-perfil-top">
+                <h2 class="jo-perfil-titulo"><i class="ti ti-trophy"></i> Tus lugares favoritos</h2>
+                {% if top_lugares %}
+                <ol class="jo-perfil-podio">
+                    {% for t in top_lugares %}
+                    <li class="jo-perfil-lugar">
+                        <a href="{% url 'locales:detalle' t.local.slug %}">
+                            <span class="jo-perfil-lugar-foto">
+                                {% include 'locales/_foto_local.html' with local=t.local foto=t.local.fotos.all.0 %}
+                                <b class="jo-perfil-lugar-pos">{{ forloop.counter }}</b>
+                            </span>
+                            <span class="jo-perfil-lugar-texto">
+                                <strong>{{ t.local.nombre }}</strong>
+                                <small>{{ t.visitas }} visita{{ t.visitas|pluralize }} · la última hace {{ t.ultima|timesince }}</small>
+                            </span>
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ol>
+                {% else %}
+                <div class="jo-perfil-vacio">
+                    <img src="{% static 'img/pasaporte_lupa.webp' %}" alt="" loading="lazy" decoding="async">
+                    <p>Tu podio está esperando. Los lugares que más visites aparecerán aquí.</p>
+                </div>
+                {% endif %}
+            </article>
+
+            {# ============ ACTIVIDAD ============ #}
+            <article class="jo-perfil-bloque jo-perfil-actividad">
+                <h2 class="jo-perfil-titulo"><i class="ti ti-notebook"></i> Tu bitácora</h2>
+                {% if actividad %}
+                <ol class="jo-perfil-linea">
+                    {% for e in actividad %}
+                    <li class="jo-perfil-evento jo-perfil-evento--{{ e.tipo }}"{% if e.gema %} style="--gema: {{ e.gema.color_hex }};"{% endif %}>
+                        <span class="jo-perfil-evento-icono" aria-hidden="true">
+                            {% if e.tipo == 'gema' %}<i class="ti ti-diamond"></i>{% elif e.tipo == 'resena' %}<i class="ti ti-star"></i>{% else %}<i class="ti ti-map-pin"></i>{% endif %}
+                        </span>
+                        <div>
+                            <p>
+                                {% if e.tipo == 'gema' %}Encontraste un <strong>{{ e.gema.nombre }}</strong> en <a href="{% url 'locales:detalle' e.local.slug %}">{{ e.local.nombre }}</a>
+                                {% elif e.tipo == 'resena' %}Reseñaste <a href="{% url 'locales:detalle' e.local.slug %}">{{ e.local.nombre }}</a> con {{ e.calificacion }} estrella{{ e.calificacion|pluralize }}
+                                {% else %}Volviste a <a href="{% url 'locales:detalle' e.local.slug %}">{{ e.local.nombre }}</a>{% endif %}
+                            </p>
+                            <time datetime="{{ e.fecha|date:'c' }}">hace {{ e.fecha|timesince }}</time>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ol>
+                {% else %}
+                <div class="jo-perfil-vacio">
+                    <img src="{% static 'img/perfil_libreta.webp' %}" alt="" loading="lazy" decoding="async">
+                    <p>Tu bitácora está en blanco. Cada visita, gema y reseña quedará anotada aquí.</p>
+                </div>
+                {% endif %}
+            </article>
+
+            {# ============ MIS RESEÑAS ============ #}
+            <article class="jo-perfil-bloque jo-perfil-resenas">
+                <h2 class="jo-perfil-titulo"><i class="ti ti-message-star"></i> Mis reseñas</h2>
+                {% if resenas %}
+                <ul class="jo-perfil-resenas-lista">
+                    {% for r in resenas %}
+                    <li class="jo-perfil-resena">
+                        <div class="jo-perfil-resena-cabeza">
+                            <a href="{% url 'locales:detalle' r.local.slug %}"><strong>{{ r.local.nombre }}</strong></a>
+                            <span class="jo-perfil-estrellas" aria-label="{{ r.calificacion }} de 5 estrellas">{% for i in "12345" %}<span class="jo-estrella{% if forloop.counter <= r.calificacion %} jo-estrella--on{% endif %}" aria-hidden="true">★</span>{% endfor %}</span>
+                        </div>
+                        {% if r.comentario %}<p>{{ r.comentario|truncatechars:140 }}</p>{% endif %}
+                        <a href="{% url 'visitas:resena' r.local.slug %}" class="jo-perfil-editar"><i class="ti ti-pencil"></i> Editar</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% if resenas_total > resenas|length %}<p class="jo-perfil-mas">Y {{ resenas_total|add:"-5" }} reseña{{ resenas_total|add:"-5"|pluralize }} más.</p>{% endif %}
+                {% else %}
+                <div class="jo-perfil-vacio">
+                    <img src="{% static 'img/pasaporte_megafono.webp' %}" alt="" loading="lazy" decoding="async">
+                    <p>Aún no dejas reseñas. Después de visitar una joya, cuéntale a otros exploradores qué tal te fue.</p>
+                </div>
+                {% endif %}
+            </article>
+        </div>
+    </div>
+</section>
+
+{% include 'partials/_footer.html' %}
+
+{% endblock %}

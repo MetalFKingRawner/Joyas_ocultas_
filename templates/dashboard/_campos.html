@@ -1,0 +1,5 @@
+{# Campos de un formulario del panel con su etiqueta, ayuda y errores. Uso: {% include 'dashboard/_campos.html' with form=form %} #}
+{% for error in form.non_field_errors %}<p class="jo-pn-error"><i class="ti ti-alert-circle" aria-hidden="true"></i> {{ error }}</p>{% endfor %}
+{% for campo in form %}
+{% include 'dashboard/_campo.html' with campo=campo %}
+{% endfor %}

@@ -1,0 +1,167 @@
+﻿{% extends 'dashboard/_base_panel.html' %}
+{% load static panel %}
+{% block titulo_seccion %}Resumen{% endblock %}
+
+{% block panel %}
+<div class="jo-pn-barra">
+    <div>
+        <h2 class="jo-pn-titulo">¿Cómo te fue?</h2>
+        <p class="jo-pn-sub">{% if visitas_hoy %}Hoy llevas <strong>{{ visitas_hoy }} visita{{ visitas_hoy|pluralize }}</strong>.{% else %}Hoy todavía no hay visitas registradas.{% endif %}</p>
+    </div>
+    <nav class="jo-pn-periodos" aria-label="Periodo">
+        {% for valor, nombre in periodos %}
+        <a href="?dias={{ valor }}" class="{% if valor == dias %}jo-pn-periodo--activo{% endif %}"{% if valor == dias %} aria-current="true"{% endif %}>{{ nombre }}</a>
+        {% endfor %}
+    </nav>
+</div>
+
+{% if por_entregar %}
+<a href="{% url 'dashboard:fidelidad' local.slug %}" class="jo-pn-alerta">
+    <i class="ti ti-gift" aria-hidden="true"></i>
+    <span><strong>{{ por_entregar }} recompensa{{ por_entregar|pluralize }} lista{{ por_entregar|pluralize }} para entregar.</strong> Cuando el explorador la pida, confírmala desde Fidelidad.</span>
+    <i class="ti ti-arrow-right" aria-hidden="true"></i>
+</a>
+{% endif %}
+
+<div class="jo-pn-kpis">
+    <div class="jo-pn-kpi">
+        <span class="jo-pn-kpi-icono jo-pn-kpi-icono--rubi" aria-hidden="true"><i class="ti ti-qrcode"></i></span>
+        <span class="jo-pn-kpi-nombre">Visitas</span>
+        <strong class="jo-pn-kpi-valor">{{ total }}</strong>
+        {% if cambio is not None %}
+        <span class="jo-pn-cambio{% if cambio > 0 %} jo-pn-cambio--sube{% elif cambio < 0 %} jo-pn-cambio--baja{% endif %}">
+            <i class="ti ti-{% if cambio > 0 %}trending-up{% elif cambio < 0 %}trending-down{% else %}minus{% endif %}" aria-hidden="true"></i>
+            {% if cambio > 0 %}+{% endif %}{{ cambio }}% vs. {{ dias }} días previos
+        </span>
+        {% else %}
+        <span class="jo-pn-kpi-nota">en los últimos {{ dias }} días</span>
+        {% endif %}
+    </div>
+    <div class="jo-pn-kpi">
+        <span class="jo-pn-kpi-icono jo-pn-kpi-icono--zafiro" aria-hidden="true"><i class="ti ti-users"></i></span>
+        <span class="jo-pn-kpi-nombre">Exploradores</span>
+        <strong class="jo-pn-kpi-valor">{{ unicos }}</strong>
+        <span class="jo-pn-kpi-nota">{{ nuevos }} nuevo{{ nuevos|pluralize }} · {{ recurrentes }} regresaron</span>
+    </div>
+    <div class="jo-pn-kpi">
+        <span class="jo-pn-kpi-icono jo-pn-kpi-icono--gema" aria-hidden="true"><i class="ti ti-diamond"></i></span>
+        <span class="jo-pn-kpi-nombre">Gemas entregadas</span>
+        <strong class="jo-pn-kpi-valor">{{ gemas }}</strong>
+        <span class="jo-pn-kpi-nota">primeras visitas con gema {{ local.gema_principal.nombre }}</span>
+    </div>
+    <div class="jo-pn-kpi">
+        <span class="jo-pn-kpi-icono jo-pn-kpi-icono--ambar" aria-hidden="true"><i class="ti ti-star"></i></span>
+        <span class="jo-pn-kpi-nombre">Calificación</span>
+        <strong class="jo-pn-kpi-valor">{% if promedio %}{{ promedio|floatformat:1 }}<small>/5</small>{% else %}—{% endif %}</strong>
+        <span class="jo-pn-kpi-nota">{{ num_resenas }} reseña{{ num_resenas|pluralize }}{% if resenas_nuevas %} · +{{ resenas_nuevas }} en el periodo{% endif %}</span>
+    </div>
+    <div class="jo-pn-kpi">
+        <span class="jo-pn-kpi-icono jo-pn-kpi-icono--jade" aria-hidden="true"><i class="ti ti-gift"></i></span>
+        <span class="jo-pn-kpi-nombre">Recompensas</span>
+        <strong class="jo-pn-kpi-valor">{{ canjes }}</strong>
+        <span class="jo-pn-kpi-nota">{% if tarjeta %}entregadas en el periodo{% else %}<a href="{% url 'dashboard:fidelidad' local.slug %}">Activa tu tarjeta</a>{% endif %}</span>
+    </div>
+    <div class="jo-pn-kpi">
+        <span class="jo-pn-kpi-icono jo-pn-kpi-icono--amatista" aria-hidden="true"><i class="ti ti-user-plus"></i></span>
+        <span class="jo-pn-kpi-nombre">Nuevas cuentas</span>
+        <strong class="jo-pn-kpi-valor">{{ referidos }}</strong>
+        <span class="jo-pn-kpi-nota">se registraron con tu QR</span>
+    </div>
+</div>
+
+{% if total %}
+<section class="jo-pn-tarjeta" aria-labelledby="pnSerie">
+    <div class="jo-pn-tarjeta-cabeza">
+        <h3 id="pnSerie">Visitas {% if dias > 30 %}por semana{% else %}por día{% endif %}</h3>
+        <span class="jo-pn-leyenda">Últimos {{ dias }} días</span>
+    </div>
+    <div class="jo-pn-grafica{% if serie|length > 14 %} jo-pn-grafica--densa{% endif %}" role="img" aria-label="Visitas {% if dias > 30 %}por semana{% else %}por día{% endif %} en los últimos {{ dias }} días">
+        {% for d in serie %}
+        <div class="jo-pn-col" title="{{ d.titulo|date:'D j M' }}: {{ d.total }} visita{{ d.total|pluralize }}">
+            <span class="jo-pn-col-valor">{% if d.total %}{{ d.total }}{% endif %}</span>
+            <div class="jo-pn-col-barra"><i style="height: {{ d.porcentaje }}%;"></i></div>
+            <span class="jo-pn-col-etiqueta">{{ d.etiqueta }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<div class="jo-pn-dos">
+    <section class="jo-pn-tarjeta" aria-labelledby="pnHoras">
+        <div class="jo-pn-tarjeta-cabeza">
+            <h3 id="pnHoras">Horas con más visitas</h3>
+            {% if hora_pico %}<span class="jo-pn-pico"><i class="ti ti-flame" aria-hidden="true"></i> {{ hora_pico.etiqueta }}m</span>{% endif %}
+        </div>
+        <div class="jo-pn-grafica jo-pn-grafica--horas" role="img" aria-label="Visitas por hora">
+            {% for h in serie_horas %}
+            <div class="jo-pn-col{% if hora_pico and h.hora == hora_pico.hora %} jo-pn-col--pico{% endif %}" title="{{ h.etiqueta }}m: {{ h.total }}">
+                <div class="jo-pn-col-barra"><i style="height: {{ h.porcentaje }}%;"></i></div>
+                <span class="jo-pn-col-etiqueta">{{ h.etiqueta }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    <section class="jo-pn-tarjeta" aria-labelledby="pnSemana">
+        <div class="jo-pn-tarjeta-cabeza">
+            <h3 id="pnSemana">Días de la semana</h3>
+            {% if dia_pico %}<span class="jo-pn-pico"><i class="ti ti-flame" aria-hidden="true"></i> {{ dia_pico.etiqueta }}</span>{% endif %}
+        </div>
+        <div class="jo-pn-grafica jo-pn-grafica--semana" role="img" aria-label="Visitas por día de la semana">
+            {% for d in serie_semana %}
+            <div class="jo-pn-col{% if dia_pico and d.etiqueta == dia_pico.etiqueta %} jo-pn-col--pico{% endif %}" title="{{ d.etiqueta }}: {{ d.total }}">
+                <span class="jo-pn-col-valor">{% if d.total %}{{ d.total }}{% endif %}</span>
+                <div class="jo-pn-col-barra"><i style="height: {{ d.porcentaje }}%;"></i></div>
+                <span class="jo-pn-col-etiqueta">{{ d.etiqueta }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% else %}
+<div class="jo-pn-tarjeta jo-pn-vacio">
+    <img src="{% static 'img/pasaporte_lupa.webp' %}" alt="" loading="lazy" decoding="async">
+    <div>
+        <strong>Aún no hay visitas en este periodo</strong>
+        <p>Coloca tu QR en un lugar visible (en la caja, la mesa o la entrada) y cuéntales a tus clientes que ganan una gema al escanearlo.</p>
+        <a href="{% url 'dashboard:qr' local.slug %}" class="jo-pn-enlace">Imprimir mi QR <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+    </div>
+</div>
+{% endif %}
+
+<div class="jo-pn-dos">
+    <section class="jo-pn-tarjeta" aria-labelledby="pnRecientes">
+        <div class="jo-pn-tarjeta-cabeza"><h3 id="pnRecientes">Visitas recientes</h3></div>
+        {% if recientes %}
+        <ul class="jo-pn-lista">
+            {% for v in recientes %}
+            <li>
+                {% include 'usuarios/_avatar.html' with avatar=v.usuario.perfilusuario.avatar_info tam='sm' %}
+                <span class="jo-pn-lista-texto"><strong>{{ v.usuario.perfilusuario.nombre_visible }}</strong>{% if v.por_sorpresa %}<small class="jo-pn-chip"><i class="ti ti-dice-5" aria-hidden="true"></i> Sorpréndeme</small>{% endif %}</span>
+                <time datetime="{{ v.fecha_hora|date:'c' }}">{{ v.fecha_hora|hace }}</time>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="jo-pn-nada">Cuando alguien escanee tu QR aparecerá aquí.</p>
+        {% endif %}
+    </section>
+    <section class="jo-pn-tarjeta" aria-labelledby="pnUltimasResenas">
+        <div class="jo-pn-tarjeta-cabeza">
+            <h3 id="pnUltimasResenas">Lo último que dijeron</h3>
+            {% if num_resenas %}<a href="{% url 'dashboard:resenas' local.slug %}" class="jo-pn-enlace">Ver todas <i class="ti ti-arrow-right" aria-hidden="true"></i></a>{% endif %}
+        </div>
+        {% for r in ultimas_resenas %}
+        <article class="jo-pn-resena">
+            <header>
+                {% include 'usuarios/_avatar.html' with avatar=r.usuario.perfilusuario.avatar_info tam='sm' %}
+                <strong>{{ r.usuario.perfilusuario.nombre_visible }}</strong>
+                <span class="jo-fi-estrellitas" role="img" aria-label="{{ r.calificacion }} de 5 estrellas">{% for i in '12345' %}<span class="jo-estrella{% if forloop.counter <= r.calificacion %} jo-estrella--on{% endif %}" aria-hidden="true">★</span>{% endfor %}</span>
+            </header>
+            {% if r.comentario %}<p>{{ r.comentario|truncatechars:160 }}</p>{% endif %}
+        </article>
+        {% empty %}
+        <p class="jo-pn-nada">Aún no hay reseñas. Los exploradores pueden reseñar después de escanear tu QR.</p>
+        {% endfor %}
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+{# data-momento cambia la atmósfera según la hora de Oaxaca (core/momentos.py). #}
+<html lang="es" data-momento="{{ momento.clave }}" data-tema="{{ momento.tema }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Joyas Ocultas{% endblock %}</title>
+
+    {# Ícono de la pestaña y de la pantalla de inicio. Los archivos viven en static/favicon/. #}
+    <link rel="icon" href="{% static 'favicon/favicon.ico' %}" sizes="48x48">
+    <link rel="icon" href="{% static 'favicon/favicon.svg' %}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{% static 'favicon/apple-touch-icon.png' %}">
+    <link rel="manifest" href="{% static 'favicon/site.webmanifest' %}">
+    <meta name="theme-color" content="#c41e3a">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.44.0/tabler-icons.min.css">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/htmx/2.0.4/htmx.min.js"></script>
+</head>
+<body>
+    {% include 'partials/_header.html' %}
+    {% if messages %}
+    <div class="jo-messages">
+        {% for message in messages %}
+        <div class="jo-message jo-message-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+    {% block hoja_logros %}{% include 'logros/_hoja.html' %}{% endblock %}
+    <script src="{% static 'js/main.js' %}"></script>
+    <script src="{% static 'js/selects.js' %}"></script>
+    <script src="{% static 'js/apariencia.js' %}"></script>
+    <script src="{% static 'js/quiero_ir.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

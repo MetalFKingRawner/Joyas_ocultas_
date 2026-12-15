@@ -1,0 +1,44 @@
+{% extends 'dashboard/_base_panel.html' %}
+{% block titulo_seccion %}Editar ficha{% endblock %}
+
+{% block panel %}
+<div class="jo-pn-barra">
+    <div>
+        <h2 class="jo-pn-titulo">Tu ficha pública</h2>
+        <p class="jo-pn-sub">Lo que cambies aquí se ve al momento en tu ficha y en Explorar.</p>
+    </div>
+    <a href="{% url 'locales:detalle' local.slug %}" class="jo-pn-boton" target="_blank" rel="noopener"><i class="ti ti-eye" aria-hidden="true"></i> Ver cómo queda</a>
+</div>
+
+<div class="jo-pn-dos jo-pn-dos--editar">
+    <form method="post" class="jo-pn-tarjeta jo-pn-form" novalidate>
+        {% csrf_token %}
+        {% include 'dashboard/_campos.html' with form=form %}
+        <div class="jo-pn-guardar">
+            <button type="submit" class="jo-pn-boton jo-pn-boton--rubi"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar cambios</button>
+        </div>
+    </form>
+
+    <aside class="jo-pn-columna">
+        <section class="jo-pn-tarjeta">
+            <div class="jo-pn-tarjeta-cabeza"><h3><i class="ti ti-lock" aria-hidden="true"></i> Lo administra Joyas Ocultas</h3></div>
+            <ul class="jo-pn-consejos">
+                <li><i class="ti ti-signature" aria-hidden="true"></i> El nombre del local</li>
+                <li><i class="ti ti-diamond" aria-hidden="true"></i> Tu gema ({{ local.gema_principal.nombre }})</li>
+                <li><i class="ti ti-photo" aria-hidden="true"></i> Las fotos</li>
+                <li><i class="ti ti-map-pin" aria-hidden="true"></i> El pin del mapa</li>
+                <li><i class="ti ti-flag-3" aria-hidden="true"></i> Insignias como Pionero del mapa</li>
+            </ul>
+            <p class="jo-pn-ayuda">¿Quieres cambiar algo de esto o mandarnos fotos nuevas? <a href="{% url 'para_negocios' %}#postular">Escríbenos</a>.</p>
+        </section>
+        <section class="jo-pn-tarjeta">
+            <div class="jo-pn-tarjeta-cabeza"><h3><i class="ti ti-tools-kitchen-2" aria-hidden="true"></i> Tu menú</h3></div>
+            <p class="jo-pn-ayuda">Las fotos o el PDF de tu menú, y el enlace si ya lo tienes en línea, se administran en la pestaña <a href="{% url 'dashboard:menu' local.slug %}">Menú</a>.</p>
+        </section>
+        <section class="jo-pn-tarjeta">
+            <div class="jo-pn-tarjeta-cabeza"><h3><i class="ti ti-bulb" aria-hidden="true"></i> Una buena historia</h3></div>
+            <p class="jo-pn-ayuda">Cuenta cómo nació el lugar, quién está detrás y qué lo hace especial. Es la sección que más conecta con los exploradores: escríbela como se la contarías a un cliente frecuente.</p>
+        </section>
+    </aside>
+</div>
+{% endblock %}

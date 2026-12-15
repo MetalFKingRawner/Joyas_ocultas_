@@ -1,0 +1,4 @@
+{% load static %}{# Avatar circular. Uso: {% include 'usuarios/_avatar.html' with avatar=perfil.avatar_info tam='lg' aro=gema.color_hex %} #}
+<span class="jo-avatar jo-avatar--{{ tam|default:'md' }}{% if avatar.es_gema %} jo-avatar--gema{% endif %}" style="--avatar: {{ avatar.color }};{% if aro %} --aro: {{ aro }};{% endif %}" aria-hidden="true">
+    {% if avatar.imagen %}<img src="{% static avatar.imagen %}" alt="" decoding="async">{% else %}<i class="ti ti-diamond"></i>{% endif %}
+</span>

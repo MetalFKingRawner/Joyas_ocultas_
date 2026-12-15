@@ -1,0 +1,33 @@
+<footer class="jo-footer jo-pie">
+    <div class="jo-pie-inner">
+        <div class="jo-pie-marca">
+            <a href="{% url 'home' %}" class="jo-pie-logo"><i class="ti ti-diamond"></i> Joyas Ocultas</a>
+            <p>Tu mood. Tu lugar. Rincones con alma, una gema a la vez.</p>
+        </div>
+
+        <nav class="jo-pie-links" aria-label="Pie de página">
+            <a href="{% url 'locales:explorar' %}">Explorar</a>
+            <a href="{% url 'nosotros' %}">Nosotros</a>
+            <a href="{% url 'para_negocios' %}">Para negocios</a>
+        </nav>
+
+        <div class="jo-pie-redes">
+            <span class="jo-pie-redes-titulo">Síguenos</span>
+            <div class="jo-pie-redes-iconos">
+                {# INSTAGRAM: cuando tengas la cuenta, cambia este <span> por: #}
+                {# <a href="https://www.instagram.com/TU_CUENTA" target="_blank" rel="noopener" class="jo-red jo-red-instagram" aria-label="Instagram de Joyas Ocultas"><i class="ti ti-brand-instagram"></i></a> #}
+                <span class="jo-red jo-red-instagram" title="Instagram (muy pronto)"><i class="ti ti-brand-instagram" aria-hidden="true"></i></span>
+
+                {# TIKTOK: cuando tengas la cuenta, cambia este <span> por: #}
+                {# <a href="https://www.tiktok.com/@TU_CUENTA" target="_blank" rel="noopener" class="jo-red jo-red-tiktok" aria-label="TikTok de Joyas Ocultas"><i class="ti ti-brand-tiktok"></i></a> #}
+                <span class="jo-red jo-red-tiktok" title="TikTok (muy pronto)"><i class="ti ti-brand-tiktok" aria-hidden="true"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="jo-pie-legal">
+        <span>Joyas Ocultas · 2026</span>
+        <span class="jo-pie-gemas" aria-hidden="true">
+            <i style="--gema: var(--color-rubi);"></i><i style="--gema: var(--color-zafiro);"></i><i style="--gema: var(--color-jade);"></i><i style="--gema: var(--color-amatista);"></i><i style="--gema: var(--color-ambar);"></i>
+        </span>
+    </div>
+</footer>

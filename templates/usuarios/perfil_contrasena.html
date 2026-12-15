@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Cambiar contraseña — Joyas Ocultas{% endblock %}
+{% block content %}
+
+<section class="jo-perfil">
+    <div class="jo-container jo-perfil-angosto">
+        <a href="{% url 'usuarios:editar_perfil' %}" class="jo-perfil-volver"><i class="ti ti-arrow-left"></i> Volver a editar perfil</a>
+        <h1 class="jo-perfil-h1">Cambiar contraseña</h1>
+
+        <form method="post" class="jo-perfil-bloque jo-perfil-form" novalidate>
+            {% csrf_token %}
+            <div class="jo-neg-campos jo-neg-campos--una">
+                {% for campo in form %}
+                <label class="jo-neg-campo{% if campo.errors %} jo-neg-campo--error{% endif %}">
+                    <span>{{ campo.label }}</span>
+                    {{ campo }}
+                    {% for e in campo.errors %}<small>{{ e }}</small>{% endfor %}
+                </label>
+                {% endfor %}
+            </div>
+            <details class="jo-perfil-reglas">
+                <summary><i class="ti ti-info-circle"></i> ¿Qué contraseña es válida?</summary>
+                {{ form.new_password1.help_text|safe }}
+            </details>
+            <div class="jo-perfil-form-acciones">
+                <button type="submit" class="jo-btn-primary"><i class="ti ti-key"></i> Cambiar contraseña</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+{% endblock %}

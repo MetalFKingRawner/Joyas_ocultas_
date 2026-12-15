@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Crea tu pasaporte — Joyas Ocultas{% endblock %}
+{% block content %}
+<section class="jo-acceso">
+    <div class="jo-acceso-caja jo-acceso-caja--registro">
+
+        <aside class="jo-acceso-arte">
+            <span class="jo-inicio-brillo" aria-hidden="true">
+                <i style="--gema: var(--color-ambar); --x: 12%; --y: 14%; --d: 0s;"></i>
+                <i style="--gema: #fff; --x: 88%; --y: 10%; --d: -2s;"></i>
+                <i style="--gema: var(--color-jade); --x: 92%; --y: 62%; --d: -4s;"></i>
+                <i style="--gema: var(--color-amatista); --x: 6%; --y: 58%; --d: -1s;"></i>
+            </span>
+            <img src="{% static 'img/neg_festeja.webp' %}" alt="" class="jo-acceso-img" width="414" height="640" fetchpriority="high">
+            <div class="jo-acceso-arte-texto">
+                <p class="jo-acceso-arte-titulo">Tu aventura empieza aquí</p>
+                <ul class="jo-acceso-beneficios">
+                    <li><i class="ti ti-diamond"></i> Colecciona una gema en cada joya que visites</li>
+                    <li><i class="ti ti-award"></i> Desbloquea logros y sube de rango</li>
+                    <li><i class="ti ti-gift"></i> Gana recompensas en tus lugares favoritos</li>
+                </ul>
+            </div>
+        </aside>
+
+        <div class="jo-acceso-form">
+            <span class="jo-eyebrow"><i class="ti ti-sparkles"></i> Es gratis</span>
+            <h1 class="jo-acceso-titulo">Crea tu <em>pasaporte</em></h1>
+            <p class="jo-acceso-sub">Regístrate en un minuto y empieza a coleccionar gemas desde tu primera visita.</p>
+
+            {% if request.GET.inv %}
+            <div class="jo-acceso-nota"><i class="ti ti-users"></i> Llegaste con la invitación de un amigo. ¡Exploren juntos!</div>
+            {% elif request.GET.ref %}
+            <div class="jo-acceso-nota"><i class="ti ti-qrcode"></i> Crea tu cuenta para registrar tu visita y empezar tu colección de gemas.</div>
+            {% endif %}
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div class="jo-acceso-aviso" role="alert"><i class="ti ti-alert-circle"></i> {{ form.non_field_errors|join:' ' }}</div>{% endif %}
+
+                <div class="jo-acceso-par">
+                    {% include 'usuarios/_acceso_campo.html' with campo=form.username icono='at' %}
+                    {% include 'usuarios/_acceso_campo.html' with campo=form.email icono='mail' %}
+                </div>
+                <div class="jo-acceso-par">
+                    {% include 'usuarios/_acceso_campo.html' with campo=form.nombre_explorador icono='compass' %}
+                    {% include 'usuarios/_acceso_campo.html' with campo=form.mood_favorito icono='mood-heart' %}
+                </div>
+                <div class="jo-acceso-par">
+                    {% include 'usuarios/_acceso_campo.html' with campo=form.password1 icono='lock' %}
+                    {% include 'usuarios/_acceso_campo.html' with campo=form.password2 icono='lock-check' %}
+                </div>
+                <details class="jo-perfil-reglas jo-acceso-reglas">
+                    <summary><i class="ti ti-info-circle"></i> ¿Qué contraseña es válida?</summary>
+                    {{ form.password1.help_text|safe }}
+                </details>
+
+                <button type="submit" class="jo-btn-primary jo-acceso-enviar">Crear mi pasaporte <i class="ti ti-arrow-right"></i></button>
+            </form>
+
+            <p class="jo-acceso-cambio">¿Ya tienes cuenta? <a href="{% url 'usuarios:login' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">Inicia sesión</a></p>
+        </div>
+    </div>
+</section>
+{% endblock %}

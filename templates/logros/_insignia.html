@@ -1,0 +1,56 @@
+{% load static %}{# Insignia por capas. Uso: {% include 'logros/_insignia.html' with item=item size=96 %} #}
+{% if item.imagen %}
+{# Con ilustración propia: sin marco por rareza; el avance es un anillo y la rareza un distintivo pequeño #}
+<div class="jo-ins jo-ins-img jo-ins-{{ item.estado }}" style="--ins-color: {{ item.color }}; --ins: {{ size|default:96 }}px;" role="img" aria-label="{{ item.nombre }}">
+    {% if item.estado == 'desbloqueada' %}<span class="jo-ins-aura"></span>{% endif %}
+    <span class="jo-ins-disco">
+        {% if item.estado == 'secreta' %}<span class="jo-ins-silueta"></span>{% else %}<img class="jo-ins-arte" src="{% static item.imagen %}" alt="" decoding="async" loading="lazy">{% endif %}
+    </span>
+    {% if item.estado == 'progreso' %}
+    <svg class="jo-ins-anillo-svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <circle class="jo-ins-anillo-fondo" cx="60" cy="60" r="57"/>
+        <circle class="jo-ins-anillo" cx="60" cy="60" r="57" stroke-dasharray="{{ item.anillo }}" transform="rotate(-90 60 60)"/>
+    </svg>
+    {% endif %}
+    {% if item.estado == 'secreta' %}<i class="ti ti-question-mark jo-ins-icono jo-ins-icono-secreta"></i>{% endif %}
+    {% if item.estado == 'bloqueada' or item.estado == 'progreso' %}<span class="jo-ins-candado"><i class="ti ti-lock"></i></span>{% endif %}
+    {% if item.estado == 'desbloqueada' and item.logro.rareza != 'comun' %}<span class="jo-ins-rareza jo-ins-rareza-{{ item.logro.rareza }}" title="{{ item.logro.get_rareza_display }}"><i class="ti ti-sparkles"></i></span>{% endif %}
+    {% if item.cinta %}<span class="jo-ins-cinta">{{ item.cinta }}</span>{% endif %}
+</div>
+{% else %}
+<div class="jo-ins jo-ins-{{ item.estado }} jo-ins-corte-{{ item.corte }}" style="--ins-color: {{ item.color }}; --ins: {{ size|default:96 }}px;" role="img" aria-label="{{ item.nombre }}">
+    <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        {% if item.estado == 'desbloqueada' %}<circle class="jo-ins-halo" cx="60" cy="60" r="58"/>{% endif %}
+        {% if item.estado == 'progreso' %}
+        <circle class="jo-ins-anillo-fondo" cx="60" cy="60" r="57"/>
+        <circle class="jo-ins-anillo" cx="60" cy="60" r="57" stroke-dasharray="{{ item.anillo }}" transform="rotate(-90 60 60)"/>
+        {% endif %}
+        {# Marco según rareza: círculo, hexágono o estrella de ocho puntas #}
+        {% if item.logro.rareza == 'epico' %}
+        <polygon class="jo-ins-marco jo-ins-marco-epico" points="60,3 78,16.6 100.3,19.7 103.4,42 117,60 103.4,78 100.3,100.3 78,103.4 60,117 42,103.4 19.7,100.3 16.6,78 3,60 16.6,42 19.7,19.7 42,16.6"/>
+        {% elif item.logro.rareza == 'raro' %}
+        <polygon class="jo-ins-marco" points="60,4 108.5,32 108.5,88 60,116 11.5,88 11.5,32"/>
+        {% else %}
+        <circle class="jo-ins-marco" cx="60" cy="60" r="50"/>
+        {% endif %}
+        {# Gema tallada según el corte #}
+        {% if item.corte == 'bruto' %}
+        <polygon class="jo-ins-gema" points="44,32 72,28 91,48 88,76 70,92 46,88 30,66 34,44"/>
+        {% else %}
+        <polygon class="jo-ins-gema" points="72.6,29.5 90.5,47.4 90.5,72.6 72.6,90.5 47.4,90.5 29.5,72.6 29.5,47.4 47.4,29.5"/>
+        <polygon class="jo-ins-faceta" points="66.5,44.3 75.7,53.5 75.7,66.5 66.5,75.7 53.5,75.7 44.3,66.5 44.3,53.5 53.5,44.3"/>
+        <path class="jo-ins-linea" d="M72.6 29.5 66.5 44.3M90.5 47.4 75.7 53.5M90.5 72.6 75.7 66.5M72.6 90.5 66.5 75.7M47.4 90.5 53.5 75.7M29.5 72.6 44.3 66.5M29.5 47.4 44.3 53.5M47.4 29.5 53.5 44.3"/>
+        {% if item.corte == 'pulido' or item.corte == 'brillante' %}<ellipse class="jo-ins-brillo" cx="52" cy="46" rx="9" ry="4" transform="rotate(-35 52 46)"/>{% endif %}
+        {% if item.corte == 'brillante' %}<polygon class="jo-ins-oro" points="72.6,29.5 90.5,47.4 90.5,72.6 72.6,90.5 47.4,90.5 29.5,72.6 29.5,47.4 47.4,29.5"/>{% endif %}
+        {% endif %}
+    </svg>
+    {% if item.estado == 'secreta' %}
+    <i class="ti ti-question-mark jo-ins-icono"></i>
+    {% elif item.estado == 'bloqueada' %}
+    <i class="ti ti-lock jo-ins-icono"></i>
+    {% else %}
+    <i class="ti ti-{{ item.logro.icono }} jo-ins-icono"></i>
+    {% endif %}
+    {% if item.cinta %}<span class="jo-ins-cinta">{{ item.cinta }}</span>{% endif %}
+</div>
+{% endif %}

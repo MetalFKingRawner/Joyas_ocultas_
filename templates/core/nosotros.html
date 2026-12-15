@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Nosotros — Joyas Ocultas{% endblock %}
+{% block content %}
+
+{# ============ INICIO ============ #}
+<section class="jo-inicio jo-nos-inicio">
+    <span class="jo-inicio-brillo" aria-hidden="true">
+        <i style="--gema: var(--color-rubi); --x: 6%; --y: 22%; --d: 0s;"></i>
+        <i style="--gema: var(--color-zafiro); --x: 90%; --y: 14%; --d: -2s;"></i>
+        <i style="--gema: var(--color-jade); --x: 52%; --y: 88%; --d: -4s;"></i>
+        <i style="--gema: var(--color-amatista); --x: 95%; --y: 74%; --d: -1s;"></i>
+        <i style="--gema: var(--color-ambar); --x: 3%; --y: 82%; --d: -3s;"></i>
+    </span>
+    <div class="jo-container jo-nos-inicio-grid">
+        <div class="jo-nos-inicio-texto">
+            <span class="jo-eyebrow"><i class="ti ti-book-2"></i> Nuestra historia</span>
+            <h1 class="jo-h1 jo-nos-titulo">Detrás de cada joya hay <em>una historia.</em></h1>
+            <p class="jo-nos-sub">Joyas Ocultas nació de una idea simple: los mejores lugares de Oaxaca casi nunca son los que más se anuncian.</p>
+        </div>
+        <div class="jo-nos-inicio-arte" aria-hidden="true">
+            <span class="jo-inicio-halo"></span>
+            <img src="{% static 'img/nos_mapa.webp' %}" alt="" class="jo-nos-inicio-img" width="539" height="640" fetchpriority="high">
+        </div>
+    </div>
+</section>
+
+{# ============ LA HISTORIA: problema → idea ============ #}
+<section class="jo-container jo-nos-historia">
+    <article class="jo-nos-capitulo jo-nos-capitulo-problema jo-reveal">
+        <img src="{% static 'img/nos_confundido.webp' %}" alt="" class="jo-nos-capitulo-img" loading="lazy" decoding="async">
+        <div>
+            <span class="jo-nos-capitulo-num">El problema</span>
+            <h2 class="jo-h2">¿Dónde voy hoy?</h2>
+            <p>Todo empezó buscando el lugar correcto para el momento correcto, y notando lo difícil que es encontrarlo entre directorios fríos y reseñas dudosas.</p>
+        </div>
+    </article>
+
+    <span class="jo-nos-flecha" aria-hidden="true"><i class="ti ti-arrow-down"></i></span>
+
+    <article class="jo-nos-capitulo jo-nos-capitulo-idea jo-reveal">
+        <span class="jo-nos-capitulo-icono" aria-hidden="true"><i class="ti ti-bulb"></i></span>
+        <div>
+            <span class="jo-nos-capitulo-num">La idea</span>
+            <h2 class="jo-h2">Un anfitrión, no un directorio</h2>
+            <p>Oaxaca está lleno de rincones con alma: cafés con historia, terrazas escondidas, lugares que merecen ser descubiertos y no solo listados. Joyas Ocultas conecta a quienes buscan esos lugares con quienes los sostienen día a día.</p>
+        </div>
+    </article>
+</section>
+
+{# ============ MISIÓN ============ #}
+<section class="jo-container jo-nos-mision-wrap">
+    <div class="jo-nos-mision jo-reveal">
+        <div class="jo-nos-mision-texto">
+            <span class="jo-pase-eyebrow"><i class="ti ti-target-arrow"></i> Nuestra misión</span>
+            <blockquote class="jo-nos-mision-frase">Encontrar el lugar correcto para el momento correcto.</blockquote>
+            <p>Que cada salida se sienta como un pequeño descubrimiento, y que cada lugar con alma reciba a quien lo estaba buscando.</p>
+        </div>
+        <img src="{% static 'img/nos_binoculares.webp' %}" alt="" class="jo-nos-mision-img" loading="lazy" decoding="async">
+    </div>
+</section>
+
+{# ============ LO QUE CREEMOS ============ #}
+<section class="jo-nos-creemos jo-reveal">
+    <div class="jo-container">
+        <div class="jo-nos-cabeza">
+            <span class="jo-eyebrow jo-eyebrow--center"><i class="ti ti-heart-handshake"></i> Nuestros valores</span>
+            <h2 class="jo-h2">Lo que creemos</h2>
+        </div>
+        <div class="jo-nos-creencias">
+            {% for c in creencias %}
+            <div class="jo-nos-creencia" style="--gema: {{ c.gema.tipo.color_hex|default:'#C41E3A' }};">
+                <span class="jo-nos-creencia-gema" aria-hidden="true">
+                    {% if c.gema.imagen %}<img src="{% static c.gema.imagen %}" alt="" loading="lazy" decoding="async">{% else %}<i class="ti ti-diamond"></i>{% endif %}
+                </span>
+                <strong>{{ c.titulo }}</strong>
+                <p>{{ c.texto }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{# ============ QUÉ SIGNIFICA CADA GEMA ============ #}
+{% if gemas %}
+<section class="jo-container jo-nos-gemas-wrap jo-reveal">
+    <div class="jo-nos-cabeza">
+        <span class="jo-eyebrow jo-eyebrow--center"><i class="ti ti-diamond"></i> Nuestra colección</span>
+        <h2 class="jo-h2">¿Qué significa cada gema?</h2>
+        <p>Cada joya lleva la gema que mejor describe su alma. Visítala y súmala a tu pasaporte.</p>
+    </div>
+    <div class="jo-nos-gemas">
+        {% for e in gemas %}
+        <div class="jo-nos-gema" style="--gema: {{ e.tipo.color_hex }};">
+            <span class="jo-nos-gema-disco" aria-hidden="true">
+                {% if e.imagen %}<img src="{% static e.imagen %}" alt="" loading="lazy" decoding="async">{% else %}<i class="ti ti-diamond"></i>{% endif %}
+            </span>
+            <div>
+                <strong>{{ e.tipo.nombre }}</strong>
+                {% if e.tipo.descripcion %}<p>{{ e.tipo.descripcion }}</p>{% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{# ============ CONOCE A EL EXPLORADOR ============ #}
+<section class="jo-nos-explorador jo-reveal">
+    <div class="jo-container">
+        <div class="jo-nos-ficha">
+            <div class="jo-nos-ficha-arte">
+                <span class="jo-inicio-halo" aria-hidden="true"></span>
+                <img src="{% static 'img/pasaporte_orgulloso.webp' %}" alt="El Explorador, la mascota de Joyas Ocultas" class="jo-nos-ficha-img" loading="lazy" decoding="async">
+            </div>
+            <div class="jo-nos-ficha-texto">
+                <span class="jo-eyebrow"><i class="ti ti-id-badge-2"></i> Ficha de personaje</span>
+                <h2 class="jo-h2">Conoce a El Explorador</h2>
+                <p>Nuestro personaje de marca te acompaña en cada búsqueda. Siempre lleva un mapa o una lupa a la mano, listo para ayudarte a encontrar tu próxima joya.</p>
+                <ul class="jo-nos-rasgos">
+                    <li><i class="ti ti-search"></i> Curioso</li>
+                    <li><i class="ti ti-mood-smile"></i> Amable</li>
+                    <li><i class="ti ti-map-2"></i> Siempre con mapa</li>
+                    <li><i class="ti ti-coffee"></i> Fan del buen café</li>
+                </ul>
+            </div>
+        </div>
+
+        <p class="jo-nos-poses-titulo">Sus mil caras</p>
+        <div class="jo-nos-poses" tabindex="0" aria-label="Poses de El Explorador, desliza para ver más">
+            {% for p in poses %}
+            <figure class="jo-nos-pose">
+                <img src="{% static p.imagen %}" alt="" loading="lazy" decoding="async">
+                <figcaption>{{ p.texto }}</figcaption>
+            </figure>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{# ============ CIERRE ============ #}
+<section class="jo-container jo-nos-cierre-wrap">
+    <div class="jo-nos-cierre jo-reveal">
+        <img src="{% static 'img/nos_senalando.webp' %}" alt="" class="jo-nos-cierre-img" loading="lazy" decoding="async">
+        <div class="jo-nos-cierre-texto">
+            <h2 class="jo-italic">¿Listo para encontrar tu próxima joya?</h2>
+            <p>Explora lugares curados según tu mood, ahora mismo.</p>
+            <div class="jo-inicio-acciones">
+                <a href="{% url 'locales:explorar' %}" class="jo-btn-primary">Explorar joyas <i class="ti ti-arrow-right"></i></a>
+                {% if not user.is_authenticated %}
+                <a href="{% url 'usuarios:registro' %}" class="jo-btn-suave"><i class="ti ti-id-badge-2"></i> Crear mi pasaporte</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+{% include 'partials/_footer.html' %}
+
+{% endblock %}

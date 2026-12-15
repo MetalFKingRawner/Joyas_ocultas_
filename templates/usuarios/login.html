@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Inicia sesión — Joyas Ocultas{% endblock %}
+{% block content %}
+<section class="jo-acceso">
+    <div class="jo-acceso-caja">
+
+        <aside class="jo-acceso-arte">
+            <span class="jo-inicio-brillo" aria-hidden="true">
+                <i style="--gema: var(--color-ambar); --x: 12%; --y: 18%; --d: 0s;"></i>
+                <i style="--gema: #fff; --x: 86%; --y: 12%; --d: -2s;"></i>
+                <i style="--gema: var(--color-jade); --x: 90%; --y: 78%; --d: -4s;"></i>
+                <i style="--gema: var(--color-zafiro); --x: 8%; --y: 70%; --d: -1s;"></i>
+            </span>
+            <img src="{% static 'img/home_hola.webp' %}" alt="" class="jo-acceso-img" width="480" height="640" fetchpriority="high">
+            <div class="jo-acceso-arte-texto">
+                <p class="jo-acceso-arte-titulo">¡Qué gusto verte de nuevo!</p>
+                <p class="jo-acceso-arte-sub">Tu pasaporte te espera con todas tus gemas.</p>
+            </div>
+        </aside>
+
+        <div class="jo-acceso-form">
+            <span class="jo-eyebrow"><i class="ti ti-id-badge-2"></i> Tu pasaporte</span>
+            <h1 class="jo-acceso-titulo">Bienvenido <em>de vuelta</em></h1>
+            <p class="jo-acceso-sub">Inicia sesión para ver tu pasaporte y seguir coleccionando gemas.</p>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                <div class="jo-acceso-aviso" role="alert"><i class="ti ti-alert-circle"></i> El usuario o la contraseña no coinciden. Revisa e inténtalo de nuevo.</div>
+                {% endif %}
+                {% include 'usuarios/_acceso_campo.html' with campo=form.username icono='user' %}
+                {% include 'usuarios/_acceso_campo.html' with campo=form.password icono='lock' %}
+                {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
+                <button type="submit" class="jo-btn-primary jo-acceso-enviar">Iniciar sesión <i class="ti ti-arrow-right"></i></button>
+            </form>
+
+            <p class="jo-acceso-cambio">¿Aún no tienes cuenta? <a href="{% url 'usuarios:registro' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">Crea tu pasaporte gratis</a></p>
+        </div>
+    </div>
+</section>
+{% endblock %}

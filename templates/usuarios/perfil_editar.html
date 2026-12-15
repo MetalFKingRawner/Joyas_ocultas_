@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Editar perfil — Joyas Ocultas{% endblock %}
+{% block content %}
+
+<section class="jo-perfil">
+    <div class="jo-container jo-perfil-angosto">
+        <a href="{% url 'usuarios:perfil' %}" class="jo-perfil-volver"><i class="ti ti-arrow-left"></i> Volver a mi perfil</a>
+        <h1 class="jo-perfil-h1">Editar perfil</h1>
+
+        <form method="post" class="jo-perfil-form" novalidate>
+            {% csrf_token %}
+
+            {# ============ AVATAR ============ #}
+            <fieldset class="jo-perfil-bloque">
+                <legend class="jo-perfil-titulo"><i class="ti ti-mood-smile"></i> Tu avatar</legend>
+                <p class="jo-perfil-ayuda">Elige tu cara de explorador. Las gemas se desbloquean cuando consigues la primera de cada tipo.</p>
+                <div class="jo-avatares">
+                    {% for o in opciones_avatar %}
+                    <label class="jo-avatar-opcion{% if o.bloqueado %} jo-avatar-opcion--bloqueada{% endif %}" title="{% if o.bloqueado %}Consigue tu primer {{ o.nombre }} para desbloquearlo{% else %}{{ o.nombre }}{% endif %}">
+                        <input type="radio" name="avatar" value="{{ o.clave }}"{% if o.clave == avatar_actual %} checked{% endif %}{% if o.bloqueado %} disabled{% endif %}>
+                        {% include 'usuarios/_avatar.html' with avatar=o tam='lg' %}
+                        {% if o.bloqueado %}<span class="jo-avatar-candado" aria-hidden="true"><i class="ti ti-lock"></i></span>{% endif %}
+                        <span class="jo-avatar-nombre">{{ o.nombre }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% for e in form.avatar.errors %}<small class="jo-form-error">{{ e }}</small>{% endfor %}
+            </fieldset>
+
+            {# ============ DATOS ============ #}
+            <fieldset class="jo-perfil-bloque">
+                <legend class="jo-perfil-titulo"><i class="ti ti-user"></i> Tus datos</legend>
+                <div class="jo-neg-campos">
+                    {% for campo in form %}{% if campo.name != 'avatar' %}
+                    <label class="jo-neg-campo{% if campo.name == 'nombre_explorador' or campo.name == 'mood_favorito' %} jo-neg-campo--ancho{% endif %}{% if campo.errors %} jo-neg-campo--error{% endif %}">
+                        <span>{{ campo.label }}</span>
+                        {{ campo }}
+                        {% for e in campo.errors %}<small>{{ e }}</small>{% endfor %}
+                    </label>
+                    {% endif %}{% endfor %}
+                </div>
+                <p class="jo-perfil-ayuda">Tu usuario <strong>@{{ user.username }}</strong> no se puede cambiar.</p>
+            </fieldset>
+
+            <div class="jo-perfil-form-acciones">
+                <button type="submit" class="jo-btn-primary"><i class="ti ti-device-floppy"></i> Guardar cambios</button>
+                <a href="{% url 'usuarios:cambiar_contrasena' %}" class="jo-btn-suave"><i class="ti ti-key"></i> Cambiar contraseña</a>
+            </div>
+        </form>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    {% if mood_seleccionado %}{{ mood_seleccionado.nombre }} — Joyas Ocultas{% else %}Explorar — Joyas Ocultas{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<section class="jo-ex" data-vista="{{ filtros.vista }}">
+    <div class="jo-container">
+        {# Todo es un solo formulario GET: sin JavaScript funciona normal; con HTMX cada cambio #}
+        {# actualiza los resultados, el encabezado y el conteo sin recargar, y deja la URL lista para compartir. #}
+        <form id="explorarForm" class="jo-ex-form" action="{% url 'locales:explorar' %}" method="get"
+              hx-get="{% url 'locales:explorar' %}"
+              hx-trigger="change, submit, input changed delay:400ms from:#explorarQ"
+              hx-target="#resultadosWrapper"
+              hx-select="#resultadosWrapper"
+              hx-swap="outerHTML"
+              hx-select-oob="#explorarHero,#explorarConteo"
+              hx-push-url="true"
+              hx-indicator="#explorarResultados">
+
+            <div class="jo-ex-cabecera">
+                <span class="jo-inicio-brillo" aria-hidden="true">
+                    <i style="--x: 8%; --y: 18%; --gema: var(--color-ambar);"></i>
+                    <i style="--x: 46%; --y: 10%; --gema: var(--color-jade);"></i>
+                    <i style="--x: 60%; --y: 78%; --gema: var(--color-zafiro);"></i>
+                    <i style="--x: 92%; --y: 12%; --gema: var(--color-amatista);"></i>
+                </span>
+                <div class="jo-ex-hero" id="explorarHero">
+                    <div class="jo-ex-hero-texto">
+                        <span class="jo-eyebrow jo-ex-eyebrow"><i class="ti ti-compass" aria-hidden="true"></i> Explorar</span>
+                        <div class="jo-ex-titulo" id="explorarTitulo">
+                            {% if mood_seleccionado %}
+                            <span class="jo-ex-titulo-icono" aria-hidden="true"><i class="ti ti-{{ mood_seleccionado.icono|default:'sparkles' }}"></i></span>
+                            {% endif %}
+                            <h1 id="tituloExplorar">{% if mood_seleccionado %}{{ mood_seleccionado.nombre }}{% else %}¿Qué se te antoja <em>hoy?</em>{% endif %}</h1>
+                        </div>
+                        <p class="jo-ex-frase" id="explorarSubtitulo">{% if mood_desconocido %}Ese mood no existe; te mostramos todas las joyas.{% else %}{{ encabezado.frase }}{% endif %}</p>
+                    </div>
+                    <img class="jo-ex-hero-img" src="{% static encabezado.pose %}" alt="" decoding="async">
+                </div>
+
+                <div class="jo-ex-buscar">
+                    <label class="jo-ex-buscador">
+                        <i class="ti ti-search" aria-hidden="true"></i>
+                        <span class="jo-ex-sr">Buscar una joya por nombre</span>
+                        <input type="search" name="q" id="explorarQ" value="{{ filtros.q }}" placeholder="Busca por nombre…" autocomplete="off" maxlength="60" enterkeyhint="search">
+                    </label>
+                    <button type="button" class="jo-ex-sorpresa" id="explorarSorpresa" data-url="{% url 'locales:sorprendeme' %}" title="Elige una joya al azar">
+                        <i class="ti ti-dice-5" aria-hidden="true"></i> <span>Sorpréndeme</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="jo-ex-moods" id="explorarMoods" role="radiogroup" aria-label="Elige un mood">
+                <label class="jo-ex-mood">
+                    <input type="radio" name="mood" value=""{% if not mood_seleccionado %} checked{% endif %}>
+                    <span><i class="ti ti-apps" aria-hidden="true"></i> Todos</span>
+                </label>
+                {% for mood in moods %}
+                <label class="jo-ex-mood">
+                    <input type="radio" name="mood" value="{{ mood.slug }}"{% if mood_seleccionado.pk == mood.pk %} checked{% endif %}>
+                    <span><i class="ti ti-{{ mood.icono|default:'sparkles' }}" aria-hidden="true"></i> {{ mood.nombre }}</span>
+                </label>
+                {% endfor %}
+            </div>
+
+            <fieldset class="jo-ex-filtros">
+                <legend class="jo-ex-sr">Filtros</legend>
+                <label class="jo-ex-chip">
+                    <input type="checkbox" name="abierto" value="1"{% if filtros.abierto %} checked{% endif %}>
+                    <span><i class="ti ti-clock" aria-hidden="true"></i> Abierto ahora</span>
+                </label>
+                {% if user.is_authenticated %}
+                <label class="jo-ex-chip">
+                    <input type="checkbox" name="descubrir" value="1"{% if filtros.descubrir %} checked{% endif %}>
+                    <span><i class="ti ti-map-pin-search" aria-hidden="true"></i> Por descubrir</span>
+                </label>
+                <label class="jo-ex-chip">
+                    <input type="checkbox" name="gema_nueva" value="1"{% if filtros.gema_nueva %} checked{% endif %}>
+                    <span><i class="ti ti-diamond" aria-hidden="true"></i> Completa tu colección</span>
+                </label>
+                <label class="jo-ex-chip">
+                    <input type="checkbox" name="quiero_ir" value="1"{% if filtros.quiero_ir %} checked{% endif %}>
+                    <span><i class="ti ti-bookmark" aria-hidden="true"></i> Mi lista «Quiero ir»</span>
+                </label>
+                {% endif %}
+                <span class="jo-ex-precios" role="group" aria-label="Precio">
+                    {% for p in precios %}
+                    <label class="jo-ex-chip jo-ex-chip--precio">
+                        <input type="checkbox" name="precio" value="{{ p }}"{% if p in filtros.precio %} checked{% endif %}>
+                        <span>{{ p }}</span>
+                    </label>
+                    {% endfor %}
+                </span>
+                <label class="jo-ex-chip jo-ex-chip--select">
+                    <span class="jo-ex-sr">Tipo de gema</span>
+                    <i class="ti ti-diamond" aria-hidden="true"></i>
+                    <select name="gema">
+                        <option value="">Cualquier gema</option>
+                        {% for g in gemas %}<option value="{{ g.pk }}" data-color="{{ g.color_hex }}"{% if filtros.gema == g.pk %} selected{% endif %}>{{ g.nombre }}</option>{% endfor %}
+                    </select>
+                    <i class="ti ti-chevron-down jo-ex-flecha" aria-hidden="true"></i>
+                </label>
+                {% if servicios %}
+                <label class="jo-ex-chip jo-ex-chip--select">
+                    <span class="jo-ex-sr">Con el servicio</span>
+                    <i class="ti ti-sparkles" aria-hidden="true"></i>
+                    <select name="servicio">
+                        <option value="">Cualquier servicio</option>
+                        {% for s in servicios %}<option value="{{ s.slug }}" data-icono="{{ s.icono }}"{% if s.slug in filtros.servicio %} selected{% endif %}>{{ s.nombre }}</option>{% endfor %}
+                    </select>
+                    <i class="ti ti-chevron-down jo-ex-flecha" aria-hidden="true"></i>
+                </label>
+                {% endif %}
+            </fieldset>
+
+            <div class="jo-ex-barra">
+                <p class="jo-ex-conteo" id="explorarConteo" role="status">
+                    <strong>{{ resultados|length }}</strong> joya{{ resultados|length|pluralize }}{% if mood_seleccionado %} con este mood{% endif %}
+                    {% if hay_filtros %}
+                    · <a href="{% url 'locales:explorar' %}{% if mood_seleccionado %}?mood={{ mood_seleccionado.slug }}{% endif %}" class="jo-ex-limpiar">Quitar filtros</a>
+                    {% endif %}
+                </p>
+                <div class="jo-ex-barra-der">
+                <div class="jo-ex-vista" role="radiogroup" aria-label="Ver como">
+                    <label>
+                        <input type="radio" name="vista" value="lista"{% if filtros.vista == 'lista' %} checked{% endif %}>
+                        <span><i class="ti ti-layout-grid" aria-hidden="true"></i><b>Lista</b></span>
+                    </label>
+                    <label>
+                        <input type="radio" name="vista" value="mapa"{% if filtros.vista == 'mapa' %} checked{% endif %}>
+                        <span><i class="ti ti-map-2" aria-hidden="true"></i><b>Mapa</b></span>
+                    </label>
+                </div>
+                <label class="jo-ex-orden">
+                    <i class="ti ti-arrows-sort" aria-hidden="true"></i>
+                    <span class="jo-ex-sr">Ordenar por</span>
+                    <select name="orden">
+                        {% for valor, nombre, icono in ordenes %}<option value="{{ valor }}" data-icono="{{ icono }}"{% if filtros.orden == valor %} selected{% endif %}>{{ nombre }}</option>{% endfor %}
+                    </select>
+                    <i class="ti ti-chevron-down jo-ex-flecha" aria-hidden="true"></i>
+                </label>
+                </div>
+            </div>
+            <p class="jo-ex-ubicacion-aviso" id="explorarUbicacionAviso" role="status" hidden></p>
+            <noscript><button type="submit" class="jo-btn-primary">Aplicar filtros</button></noscript>
+        </form>
+
+        <div class="jo-ex-resultados" id="explorarResultados">
+            <div id="resultadosWrapper">
+                {% include 'locales/_resultados_grid.html' %}
+            </div>
+            {# Tarjetas de carga: se ven mientras llegan los resultados nuevos #}
+            <div class="jo-ex-grid jo-ex-esqueleto" aria-hidden="true">
+                {% for i in '123' %}
+                <div class="jo-ex-card jo-ex-card--esqueleto">
+                    <div class="jo-ex-card-foto"></div>
+                    <div class="jo-ex-card-cuerpo"><i></i><i></i><i></i></div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {# Mapa: se arma en el navegador con las mismas tarjetas de los resultados (respeta los filtros). #}
+        {# Leaflet y los mosaicos de OpenStreetMap solo se descargan la primera vez que se abre. #}
+        <div class="jo-ex-mapa-wrap" id="explorarMapaWrap">
+            <div class="jo-ex-mapa" id="explorarMapa" role="region" aria-label="Mapa de las joyas">
+                <div class="jo-ex-mapa-cargando"><i class="ti ti-map-2" aria-hidden="true"></i> Cargando mapa…</div>
+            </div>
+            <button type="button" class="jo-ex-cerca" id="explorarCerca">
+                <i class="ti ti-current-location" aria-hidden="true"></i> Cerca de mí
+            </button>
+            <p class="jo-ex-mapa-nota" id="explorarMapaNota" hidden></p>
+        </div>
+    </div>
+</section>
+
+{% include 'partials/_footer.html' %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/leaflet_carga.js' %}"></script>
+<script src="{% static 'js/explorar.js' %}"></script>
+{% endblock %}

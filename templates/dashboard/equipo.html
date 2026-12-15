@@ -1,0 +1,88 @@
+{% extends 'dashboard/_base_panel.html' %}
+{% load static %}
+{% block titulo_seccion %}Equipo{% endblock %}
+
+{% block panel %}
+<div class="jo-pn-barra">
+    <div>
+        <h2 class="jo-pn-titulo">Tu equipo</h2>
+        <p class="jo-pn-sub">Da acceso a quienes atienden tu local para que entreguen recompensas y vean cómo va el día.</p>
+    </div>
+</div>
+
+<div class="jo-pn-dos jo-pn-dos--fidelidad">
+    <div class="jo-pn-columna">
+        <section class="jo-pn-tarjeta" aria-labelledby="pnMiembros">
+            <div class="jo-pn-tarjeta-cabeza">
+                <h3 id="pnMiembros"><i class="ti ti-users-group" aria-hidden="true"></i> Con acceso al panel</h3>
+                <span class="jo-pn-leyenda">{{ miembros|length }} de {{ max_equipo }} en el equipo</span>
+            </div>
+            <ul class="jo-pn-lista">
+                {% for a in duenos %}
+                <li>
+                    {% include 'usuarios/_avatar.html' with avatar=a.usuario.perfilusuario.avatar_info tam='sm' %}
+                    <span class="jo-pn-lista-texto">
+                        <strong>{{ a.usuario.perfilusuario.nombre_visible }}{% if a.usuario == user %} <small>(tú)</small>{% endif %}</strong>
+                        <small>@{{ a.usuario.username }}{% if a.entregas %} · {{ a.entregas }} recompensa{{ a.entregas|pluralize }} entregada{{ a.entregas|pluralize }}{% endif %}</small>
+                    </span>
+                    <span class="jo-pn-rol jo-pn-rol--dueno">Dueño(a)</span>
+                </li>
+                {% endfor %}
+                {% for a in miembros %}
+                <li>
+                    {% include 'usuarios/_avatar.html' with avatar=a.usuario.perfilusuario.avatar_info tam='sm' %}
+                    <span class="jo-pn-lista-texto">
+                        <strong>{{ a.usuario.perfilusuario.nombre_visible }}</strong>
+                        <small>@{{ a.usuario.username }} · desde {{ a.fecha|date:"j M Y" }}{% if a.entregas %} · {{ a.entregas }} recompensa{{ a.entregas|pluralize }} entregada{{ a.entregas|pluralize }}{% endif %}</small>
+                    </span>
+                    <form method="post" onsubmit="return confirm('¿Quitar el acceso de @{{ a.usuario.username|escapejs }}? Ya no podrá entrar al panel.');">
+                        {% csrf_token %}
+                        <input type="hidden" name="accion" value="quitar">
+                        <input type="hidden" name="acceso" value="{{ a.pk }}">
+                        <button type="submit" class="jo-pn-boton jo-pn-boton--chico" aria-label="Quitar a @{{ a.usuario.username }}"><i class="ti ti-user-minus" aria-hidden="true"></i> Quitar</button>
+                    </form>
+                </li>
+                {% endfor %}
+            </ul>
+            {% if not miembros %}
+            <p class="jo-pn-nada jo-pn-nada--separado">Aún no agregas a nadie de tu equipo.</p>
+            {% endif %}
+        </section>
+
+        <section class="jo-pn-tarjeta" aria-labelledby="pnPermisos">
+            <div class="jo-pn-tarjeta-cabeza"><h3 id="pnPermisos">¿Qué puede hacer cada quien?</h3></div>
+            <div class="jo-pn-tabla-wrap">
+                <table class="jo-pn-tabla">
+                    <thead><tr><th scope="col"></th><th scope="col">Dueño(a)</th><th scope="col">Equipo</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row">Ver resumen y reseñas</th><td><i class="ti ti-check" aria-label="Sí"></i></td><td><i class="ti ti-check" aria-label="Sí"></i></td></tr>
+                        <tr><th scope="row">Entregar recompensas en caja</th><td><i class="ti ti-check" aria-label="Sí"></i></td><td><i class="ti ti-check" aria-label="Sí"></i></td></tr>
+                        <tr><th scope="row">Mostrar el QR en pantalla</th><td><i class="ti ti-check" aria-label="Sí"></i></td><td><i class="ti ti-check" aria-label="Sí"></i></td></tr>
+                        <tr><th scope="row">Imprimir, descargar o regenerar el QR</th><td><i class="ti ti-check" aria-label="Sí"></i></td><td><i class="ti ti-x" aria-label="No"></i></td></tr>
+                        <tr><th scope="row">Configurar la tarjeta de fidelidad</th><td><i class="ti ti-check" aria-label="Sí"></i></td><td><i class="ti ti-x" aria-label="No"></i></td></tr>
+                        <tr><th scope="row">Subir o cambiar el menú</th><td><i class="ti ti-check" aria-label="Sí"></i></td><td><i class="ti ti-x" aria-label="No"></i></td></tr>
+                        <tr><th scope="row">Editar la ficha del local</th><td><i class="ti ti-check" aria-label="Sí"></i></td><td><i class="ti ti-x" aria-label="No"></i></td></tr>
+                        <tr><th scope="row">Administrar el equipo</th><td><i class="ti ti-check" aria-label="Sí"></i></td><td><i class="ti ti-x" aria-label="No"></i></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="jo-pn-ayuda">Las visitas de tu equipo a este local no cuentan en tus estadísticas.</p>
+        </section>
+    </div>
+
+    <section class="jo-pn-tarjeta jo-pn-config" aria-labelledby="pnAgregar">
+        <div class="jo-pn-tarjeta-cabeza"><h3 id="pnAgregar"><i class="ti ti-user-plus" aria-hidden="true"></i> Agregar a alguien</h3></div>
+        <form method="post" class="jo-pn-form">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="agregar">
+            <div class="jo-pn-campo">
+                <label for="pnIdentificador" class="jo-pn-etiqueta-campo">Nombre de usuario o correo</label>
+                <input type="text" name="identificador" id="pnIdentificador" required maxlength="254" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ej: juanita_oax o juanita@correo.com">
+                <small class="jo-pn-ayuda-campo">Escríbelo completo, tal como lo registró. La persona necesita tener su cuenta de Joyas Ocultas.</small>
+            </div>
+            <button type="submit" class="jo-pn-boton jo-pn-boton--rubi jo-pn-boton--ancho">Dar acceso</button>
+        </form>
+        <p class="jo-pn-ayuda"><i class="ti ti-info-circle" aria-hidden="true"></i> Entrará al panel desde <strong>"Mi negocio"</strong> en su menú. ¿Necesitas agregar a otro dueño(a)? Escríbenos.</p>
+    </section>
+</div>
+{% endblock %}

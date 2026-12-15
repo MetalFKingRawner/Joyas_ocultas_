@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Reseñar {{ local.nombre }} — Joyas Ocultas{% endblock %}
+{# Mientras escribe, sin interrupciones: la hoja de logros sale al volver a la ficha. #}
+{% block hoja_logros %}{% endblock %}
+{% block content %}
+<section class="jo-vi" style="--gema: {{ local.gema_principal.color_hex }};">
+    <div class="jo-vi-tarjeta jo-vi-tarjeta--resena">
+        <header class="jo-re-cabeza">
+            <div>
+                <a href="{% url 'locales:detalle' local.slug %}" class="jo-re-volver"><i class="ti ti-arrow-left" aria-hidden="true"></i> {{ local.nombre }}</a>
+                <h1 class="jo-vi-titulo">{% if editando %}Edita tu reseña{% else %}¿Qué tal te fue?{% endif %}</h1>
+                <p class="jo-re-verificada"><i class="ti ti-rosette-discount-check" aria-hidden="true"></i> Visita verificada con QR: tu opinión cuenta de verdad.</p>
+            </div>
+            <img src="{% static 'img/perfil_libreta.webp' %}" alt="" width="383" height="640" decoding="async" class="jo-re-explorador">
+        </header>
+
+        <form method="post" class="jo-re-form" novalidate>
+            {% csrf_token %}
+
+            <fieldset class="jo-re-bloque">
+                <legend class="jo-re-pregunta">Tu calificación</legend>
+                {# Los radios van de 5 a 1 y se muestran al revés: así "hover/checked ~ label" pinta las estrellas de la izquierda #}
+                <div class="jo-re-estrellas" id="reEstrellas">
+                    {% for radio in form.calificacion reversed %}
+                        {{ radio.tag }}
+                        <label for="{{ radio.id_for_label }}" title="{{ radio.choice_label }} de 5"><span aria-hidden="true">★</span><span class="jo-ex-sr">{{ radio.choice_label }} estrella{{ radio.choice_label|pluralize }}</span></label>
+                    {% endfor %}
+                </div>
+                <p class="jo-re-estrellas-texto" id="reEstrellasTexto" aria-live="polite">Toca las estrellas</p>
+                {% for error in form.calificacion.errors %}<p class="jo-re-error"><i class="ti ti-alert-circle" aria-hidden="true"></i> Elige de 1 a 5 estrellas.</p>{% endfor %}
+            </fieldset>
+
+            <div class="jo-re-bloque">
+                <label class="jo-re-pregunta" for="{{ form.comentario.id_for_label }}">Cuéntale a otros exploradores <small>(opcional)</small></label>
+                <div class="jo-re-frases" aria-label="Frases rápidas">
+                    {% for frase in frases %}<button type="button" class="jo-re-frase" data-frase="{{ frase }}"><i class="ti ti-plus" aria-hidden="true"></i> {{ frase }}</button>{% endfor %}
+                </div>
+                {{ form.comentario }}
+                <p class="jo-re-contador"><span id="reContador">0</span>/500</p>
+                {% for error in form.comentario.errors %}<p class="jo-re-error">{{ error }}</p>{% endfor %}
+            </div>
+
+            <button type="submit" class="jo-vi-boton jo-vi-boton--grande">
+                <i class="ti ti-send" aria-hidden="true"></i> {% if editando %}Guardar cambios{% else %}Publicar reseña{% endif %}
+            </button>
+            <a href="{% url 'locales:detalle' local.slug %}" class="jo-vi-pie jo-re-cancelar">Ahora no</a>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (() => {
+        const TEXTOS = { 1: 'No me gustó', 2: 'Le faltó', 3: 'Estuvo bien', 4: '¡Muy bueno!', 5: '¡Me encantó!' };
+        const estrellas = document.getElementById('reEstrellas');
+        const texto = document.getElementById('reEstrellasTexto');
+        const pintar = (valor) => {
+            texto.textContent = valor ? TEXTOS[valor] : 'Toca las estrellas';
+            texto.classList.toggle('jo-re-estrellas-texto--on', !!valor);
+        };
+        const marcada = () => estrellas.querySelector('input:checked')?.value;
+        pintar(marcada());
+        estrellas.addEventListener('change', () => pintar(marcada()));
+        estrellas.querySelectorAll('label').forEach((l) => {
+            const valor = document.getElementById(l.htmlFor).value;
+            l.addEventListener('mouseenter', () => pintar(valor));
+            l.addEventListener('mouseleave', () => pintar(marcada()));
+        });
+
+        // Frases rápidas: se agregan (o quitan) del comentario
+        const area = document.getElementById('{{ form.comentario.id_for_label }}');
+        const contador = document.getElementById('reContador');
+        const contar = () => { contador.textContent = area.value.length; };
+        const marcarFrases = () => document.querySelectorAll('.jo-re-frase').forEach((b) => {
+            b.classList.toggle('jo-re-frase--on', area.value.includes(b.dataset.frase));
+        });
+        document.querySelectorAll('.jo-re-frase').forEach((b) => b.addEventListener('click', () => {
+            const frase = b.dataset.frase;
+            if (area.value.includes(frase)) {
+                area.value = area.value.replace(new RegExp(`\\s*${frase}\\.?`), '').trim();
+            } else {
+                const base = area.value.trim();
+                area.value = (base ? base.replace(/[.!]?$/, '. ') : '') + frase + '.';
+            }
+            area.value = area.value.slice(0, 500);
+            contar(); marcarFrases(); area.focus();
+        }));
+        area.addEventListener('input', () => { contar(); marcarFrases(); });
+        contar(); marcarFrases();
+    })();
+</script>
+{% endblock %}

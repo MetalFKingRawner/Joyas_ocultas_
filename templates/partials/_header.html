@@ -1,0 +1,74 @@
+{% with vista=request.resolver_match.view_name %}
+<header class="jo-header" id="joHeader">
+    <a href="{% url 'home' %}" class="jo-header-logo" aria-label="Joyas Ocultas, inicio">
+        <span class="jo-header-gema" aria-hidden="true"><i class="ti ti-diamond"></i></span>
+        <span class="jo-header-marca">
+            <span class="jo-header-nombre">Joyas Ocultas</span>
+            <span class="jo-header-lema">Tu mood. Tu lugar.</span>
+        </span>
+    </a>
+
+    {# En móvil: con sesión el botón es el avatar del explorador; sin sesión, la hamburguesa. #}
+    <button type="button" class="jo-menu-toggle{% if user.is_authenticated %} jo-menu-toggle--avatar{% endif %}" id="menuToggle"
+            aria-label="Abrir menú" aria-expanded="false" aria-controls="mainNav">
+        {% if user.is_authenticated %}
+            {% include 'usuarios/_avatar.html' with avatar=perfil_usuario.avatar_info tam='md' %}
+            <span class="jo-menu-toggle-badge" aria-hidden="true"><i class="ti ti-menu-2"></i><i class="ti ti-x"></i></span>
+            {% if logros_sin_ver_total %}<span class="jo-menu-toggle-nuevo" aria-hidden="true"></span>{% endif %}
+        {% else %}
+            <i class="ti ti-menu-2 jo-menu-toggle-abrir" aria-hidden="true"></i>
+            <i class="ti ti-x jo-menu-toggle-cerrar" aria-hidden="true"></i>
+        {% endif %}
+    </button>
+
+    <nav id="mainNav" class="jo-nav" aria-label="Principal">
+        <div class="jo-nav-links">
+            <a href="{% url 'locales:explorar' %}" class="jo-nav-link{% if vista == 'locales:explorar' %} jo-nav-link--activo{% endif %}"{% if vista == 'locales:explorar' %} aria-current="page"{% endif %}>
+                <i class="ti ti-compass" aria-hidden="true"></i> Explorar
+            </a>
+            <a href="{% url 'nosotros' %}" class="jo-nav-link{% if vista == 'nosotros' %} jo-nav-link--activo{% endif %}"{% if vista == 'nosotros' %} aria-current="page"{% endif %}>
+                <i class="ti ti-heart-handshake" aria-hidden="true"></i> Nosotros
+            </a>
+            <a href="{% url 'para_negocios' %}" class="jo-nav-link{% if vista == 'para_negocios' %} jo-nav-link--activo{% endif %}"{% if vista == 'para_negocios' %} aria-current="page"{% endif %}>
+                <i class="ti ti-building-store" aria-hidden="true"></i> Para negocios
+            </a>
+        </div>
+
+        {# Apariencia: Automática → Siempre de día → Siempre de noche (static/js/apariencia.js). #}
+        {% if momento and not momento.fijo %}
+        <button type="button" class="jo-nav-link jo-apariencia" id="aparienciaBoton"
+                data-apariencia="{{ momento.apariencia }}" data-tema-auto="{{ momento.tema_auto }}"
+                aria-label="Apariencia: {{ momento.apariencia_nombre }}. Cambiar" title="Apariencia: {{ momento.apariencia_nombre }}">
+            <i class="ti ti-{{ momento.apariencia_icono }}" aria-hidden="true"></i>
+            <span class="jo-apariencia-texto">Apariencia: <strong>{{ momento.apariencia_nombre }}</strong></span>
+        </button>
+        {% endif %}
+
+        {% if user.is_authenticated %}
+            <div class="jo-usuario" id="usuarioMenu">
+                <button type="button" class="jo-usuario-boton" aria-expanded="false" aria-controls="usuarioPanel">
+                    {% include 'usuarios/_avatar.html' with avatar=perfil_usuario.avatar_info tam='sm' %}
+                    <span class="jo-usuario-nombre">{{ perfil_usuario.nombre_visible }}</span>
+                    {% if logros_sin_ver_total %}<span class="jo-dot" role="status" aria-label="Tienes logros nuevos"></span>{% endif %}
+                    <i class="ti ti-chevron-down jo-usuario-flecha" aria-hidden="true"></i>
+                </button>
+                <div class="jo-usuario-panel" id="usuarioPanel">
+                    <a href="{% url 'usuarios:perfil' %}"><i class="ti ti-user-circle"></i> Mi perfil</a>
+                    <a href="{% url 'usuarios:pasaporte' %}"><i class="ti ti-id-badge-2"></i> Mi pasaporte{% if logros_sin_ver_total %} <span class="jo-usuario-nuevo">Nuevo</span>{% endif %}</a>
+                    <a href="{% url 'usuarios:editar_perfil' %}"><i class="ti ti-settings"></i> Editar perfil</a>
+                    {% if tiene_negocio or user.is_staff %}<a href="{% url 'dashboard:inicio' %}" class="jo-usuario-negocio"><i class="ti ti-building-store"></i> {% if tiene_negocio %}Mi negocio{% else %}Paneles de negocio{% endif %}</a>{% endif %}
+                    <form method="post" action="{% url 'usuarios:logout' %}" class="jo-logout-form">
+                        {% csrf_token %}
+                        <button type="submit" class="jo-usuario-salir"><i class="ti ti-logout"></i> Cerrar sesión</button>
+                    </form>
+                </div>
+            </div>
+        {% else %}
+            <div class="jo-nav-acceso">
+                <a href="{% url 'usuarios:login' %}" class="jo-nav-entrar"><i class="ti ti-login-2" aria-hidden="true"></i> Iniciar sesión</a>
+                <a href="{% url 'usuarios:registro' %}" class="jo-nav-cta"><i class="ti ti-sparkles" aria-hidden="true"></i> Registrarse</a>
+            </div>
+        {% endif %}
+    </nav>
+</header>
+{% endwith %}

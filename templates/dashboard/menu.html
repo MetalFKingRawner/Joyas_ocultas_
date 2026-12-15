@@ -1,0 +1,96 @@
+{% extends 'dashboard/_base_panel.html' %}
+{% block titulo_seccion %}Menú{% endblock %}
+
+{% block panel %}
+<div class="jo-pn-barra">
+    <div>
+        <h2 class="jo-pn-titulo">Tu menú</h2>
+        <p class="jo-pn-sub">Sube fotos o el PDF de tu menú tal como ya lo tienes. ¿Cambiaron tus precios? Cambia la hoja y listo.</p>
+    </div>
+    <a href="{% url 'locales:detalle' local.slug %}#menu" class="jo-pn-boton" target="_blank" rel="noopener"><i class="ti ti-eye" aria-hidden="true"></i> Ver cómo queda</a>
+</div>
+
+<div class="jo-pn-dos jo-pn-dos--editar">
+    <div class="jo-pn-columna">
+        <section class="jo-pn-tarjeta" aria-labelledby="pnHojas">
+            <div class="jo-pn-tarjeta-cabeza">
+                <h3 id="pnHojas"><i class="ti ti-tools-kitchen-2" aria-hidden="true"></i> Hojas publicadas</h3>
+                <span class="jo-pn-leyenda">{{ hojas|length }} de {{ max_hojas }}</span>
+            </div>
+
+            {% if hojas %}
+            <ol class="jo-pn-hojas">
+                {% for hoja in hojas %}
+                <li class="jo-pn-hoja">
+                    <a href="{{ hoja.archivo.url }}" target="_blank" rel="noopener" class="jo-pn-hoja-mini{% if hoja.es_pdf %} jo-pn-hoja-mini--pdf{% endif %}" title="Abrir en otra pestaña">
+                        {% if hoja.es_pdf %}<i class="ti ti-file-type-pdf" aria-hidden="true"></i><span class="jo-sr-only">Abrir PDF</span>
+                        {% else %}<img src="{{ hoja.archivo.url }}" alt="Hoja {{ forloop.counter }}" loading="lazy">{% endif %}
+                    </a>
+                    <div class="jo-pn-hoja-datos">
+                        <form method="post" class="jo-pn-hoja-titulo">
+                            {% csrf_token %}
+                            <input type="hidden" name="accion" value="titulo">
+                            <input type="hidden" name="hoja" value="{{ hoja.pk }}">
+                            <label class="jo-sr-only" for="pnTitulo{{ hoja.pk }}">Título de la hoja {{ forloop.counter }}</label>
+                            <input type="text" name="titulo" id="pnTitulo{{ hoja.pk }}" value="{{ hoja.titulo }}" maxlength="60" placeholder="{% if hoja.es_pdf %}Ver menú en PDF{% else %}Hoja {{ forloop.counter }}{% endif %} (ej: Bebidas)">
+                            <button type="submit" class="jo-pn-boton jo-pn-boton--chico" aria-label="Guardar título"><i class="ti ti-check" aria-hidden="true"></i></button>
+                        </form>
+                        <small class="jo-pn-hoja-meta">{% if hoja.es_pdf %}PDF{% else %}Foto{% endif %} · actualizada {{ hoja.actualizado|date:"j M Y" }}</small>
+                    </div>
+                    <div class="jo-pn-hoja-acciones">
+                        {% if not forloop.first %}
+                        <form method="post">{% csrf_token %}<input type="hidden" name="accion" value="mover"><input type="hidden" name="hoja" value="{{ hoja.pk }}"><input type="hidden" name="direccion" value="arriba">
+                            <button type="submit" class="jo-pn-icono-btn" title="Subir"><i class="ti ti-arrow-up" aria-hidden="true"></i><span class="jo-sr-only">Mover hacia arriba</span></button></form>
+                        {% endif %}
+                        {% if not forloop.last %}
+                        <form method="post">{% csrf_token %}<input type="hidden" name="accion" value="mover"><input type="hidden" name="hoja" value="{{ hoja.pk }}"><input type="hidden" name="direccion" value="abajo">
+                            <button type="submit" class="jo-pn-icono-btn" title="Bajar"><i class="ti ti-arrow-down" aria-hidden="true"></i><span class="jo-sr-only">Mover hacia abajo</span></button></form>
+                        {% endif %}
+                        <form method="post" onsubmit="return confirm('¿Eliminar esta hoja de tu menú? No se puede deshacer.');">{% csrf_token %}<input type="hidden" name="accion" value="eliminar"><input type="hidden" name="hoja" value="{{ hoja.pk }}">
+                            <button type="submit" class="jo-pn-icono-btn jo-pn-icono-btn--peligro" title="Eliminar"><i class="ti ti-trash" aria-hidden="true"></i><span class="jo-sr-only">Eliminar hoja</span></button></form>
+                    </div>
+                </li>
+                {% endfor %}
+            </ol>
+            {% else %}
+            <p class="jo-pn-nada jo-pn-nada--separado">Aún no subes tu menú. Es de lo primero que buscan los exploradores antes de ir.</p>
+            {% endif %}
+
+            {% if hojas|length < max_hojas %}
+            <form method="post" enctype="multipart/form-data" class="jo-pn-form jo-pn-subir">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="subir">
+                {% include 'dashboard/_campo.html' with campo=subir_form.archivos %}
+                {% for error in subir_form.non_field_errors %}<small class="jo-pn-error">{{ error }}</small>{% endfor %}
+                <button type="submit" class="jo-pn-boton jo-pn-boton--rubi"><i class="ti ti-upload" aria-hidden="true"></i> Subir</button>
+            </form>
+            {% else %}
+            <p class="jo-pn-ayuda"><i class="ti ti-info-circle" aria-hidden="true"></i> Llegaste al máximo de {{ max_hojas }} hojas. Elimina alguna para subir otra, o junta varias páginas en un solo PDF.</p>
+            {% endif %}
+        </section>
+
+        <section class="jo-pn-tarjeta" aria-labelledby="pnEnlace">
+            <div class="jo-pn-tarjeta-cabeza"><h3 id="pnEnlace"><i class="ti ti-world" aria-hidden="true"></i> ¿Ya lo tienes en línea?</h3></div>
+            <form method="post" class="jo-pn-form">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="enlace">
+                {% include 'dashboard/_campo.html' with campo=enlace_form.menu_url %}
+                <button type="submit" class="jo-pn-boton"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar enlace</button>
+            </form>
+        </section>
+    </div>
+
+    <aside class="jo-pn-columna">
+        <section class="jo-pn-tarjeta">
+            <div class="jo-pn-tarjeta-cabeza"><h3><i class="ti ti-bulb" aria-hidden="true"></i> Para que se lea bien</h3></div>
+            <ul class="jo-pn-consejos">
+                <li><i class="ti ti-sun" aria-hidden="true"></i> Toma la foto de día, de frente y sin flash.</li>
+                <li><i class="ti ti-crop" aria-hidden="true"></i> Que salga solo la hoja, sin la mesa alrededor.</li>
+                <li><i class="ti ti-files" aria-hidden="true"></i> Si tu menú tiene muchas páginas, súbelo como un solo PDF.</li>
+                <li><i class="ti ti-tag" aria-hidden="true"></i> Ponle título a cada hoja (Bebidas, Desayunos…) para que se encuentre rápido.</li>
+            </ul>
+            <p class="jo-pn-ayuda">Las fotos se ajustan solas para que carguen rápido en el celular de tus clientes. Tu ficha muestra la fecha de la última actualización.</p>
+        </section>
+    </aside>
+</div>
+{% endblock %}
