@@ -19,9 +19,6 @@
     --color-placeholder-b: #efe7db;
     --color-placeholder-icon: #8a8378;
 
-    /* ---- Color: superficies, tintes y textos de apoyo ----
-       Antes eran colores fijos en cada regla; como variables, el modo
-       nocturno (sección PLATAFORMA CAMALEÓNICA) los cambia todos de una vez. */
     --color-hundido: #efe7db;      /* barras vacías, esqueletos, mapas cargando */
     --color-papel: #fffaf2;        /* papel cálido: historia del local, cartel */
     --color-punteado: #e2c9a8;     /* líneas punteadas y bordes de sellos */
@@ -37,9 +34,6 @@
     --color-dorado: #ffd36b;       /* acentos sobre las cabeceras rubí */
     --tinta: #2a1a10;              /* para mezclar con el color de una gema y hacer texto */
 
-    /* ---- Plataforma camaleónica: atmósfera del momento del día ----
-       Estos valores son los de la tarde (el aspecto de siempre); cada momento
-       los cambia en la sección "PLATAFORMA CAMALEÓNICA" al final del archivo. */
     --momento-cielo-a: #fde3d6;
     --momento-cielo-b: #f5e6cc;
     --momento-halo-a: rgba(255, 191, 0, 0.32);
@@ -50,8 +44,6 @@
     --font-display: 'Fraunces', serif;
     --font-body: 'DM Sans', sans-serif;
 
-    /* Escala tipográfica — nombrada por su valor en px para que la relación
-       de tamaño entre pasos sea inmediata (ej. --text-24 > --text-14). */
     --text-10: 10px;
     --text-11: 11px;
     --text-12: 12px;
@@ -71,10 +63,7 @@
     --text-36: 36px;
     --text-40: 40px;
     --text-46: 46px;
-
-    /* ---- Espaciado ---- */
-    /* Escala de espaciado (paddings, márgenes, gaps) — misma lógica que la
-       escala tipográfica: el nombre es el valor, para que sea auditable. */
+    
     --space-2: 2px;
     --space-4: 4px;
     --space-6: 6px;
@@ -117,11 +106,6 @@
     --shadow-md: 0 4px 16px rgba(35, 26, 20, 0.08);
     --shadow-lg: 0 12px 32px rgba(35, 26, 20, 0.12);
 
-    /* ---- Transiciones ----
-       --transition se mantiene como alias del valor base para no romper
-       nada existente; --transition-fast queda disponible para cambios de
-       color puro (hovers de texto/íconos), que se sienten mejor más rápidos
-       que un transform o box-shadow. */
     --transition-fast: 0.15s ease;
     --transition-base: 0.25s ease;
     --transition: var(--transition-base);
@@ -166,7 +150,6 @@ body {
 
 /* ============ HEADER: está en la sección "BARRA DE NAVEGACIÓN", al final ============ */
 
-/* ============ MOODS (pastillas; la portada está en "PÁGINA PRINCIPAL", al final) ============ */
 .jo-moods {
     display: flex;
     gap: var(--space-10);
@@ -993,7 +976,6 @@ body {
     font-weight: 600;
 }
 
-/* El pasaporte del explorador está al final del archivo (sección "PASAPORTE DEL EXPLORADOR"). */
 
 .jo-logout-form {
     display: inline;
